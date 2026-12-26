@@ -88,6 +88,7 @@ def main(kind):
     arm = {"follower": koch.FollowerArm, "leader": koch.LeaderArm}[kind]
     at0 = solids(arm())
     names = [c.name.value for c in arm().components]  # base first
+    # a screw belongs in the threads and holes around it: only what is new counts below
     print(kind, len(names), "parts", round(time.time() - t0, 1), "s")
     base = {}
     for i, a in enumerate(names):

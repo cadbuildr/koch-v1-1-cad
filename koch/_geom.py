@@ -22,6 +22,7 @@ from cadbuildr.foundation import (
     plane_from_normal,
 )
 from cadbuildr.foundation.gen.models import BooleanOp
+from cadbuildr.foundation.interfaces import ScrewHole
 
 X, Y, Z = (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)
 
@@ -44,6 +45,11 @@ class Frame:
     @property
     def z(self):
         return cross(self.x, self.y)
+
+    def at(self, centre, level):
+        """The point of the part at ``centre`` in the outline's plane, ``level`` along ``z``."""
+        (u, v), w = centre, level
+        return tuple(u * a + v * b + w * c for a, b, c in zip(self.x, self.y, self.z))
 
     def plane(self, part, level=0.0):
         return plane_from_normal(part, tuple(level * c for c in self.z), self.z, self.x)
@@ -182,12 +188,17 @@ COLORS = {"follower": "#e8e4da", "leader": "#3d6fb4", "both": "#9aa3ad"}
 
 
 class Printed(Part):
-    """What the printed parts have in common: colour, screw holes and plain anchors."""
+    """What the printed parts have in common: colour, screw holes and anchors.
+
+    ``SCREWS`` names the screw of each group of holes: a ROBOTIS screw by its designation,
+    or a standard one as ``(class, size, length)``.
+    """
 
     designation = ""
     procurement = "make"
     material = "PLA+"
     arm = "both"
+    SCREWS: dict = {}
 
     def __init__(self):
         super().__init__()
@@ -197,20 +208,33 @@ class Printed(Part):
         for op in operations:
             self.add_operation(op)
 
-    def screw_hole(self, frame, centre, inner, seat, outer, d, head_d):
+    def takes_screw(self, group, frame, centre, inner, seat, size="M2"):
+        """The next hole of ``group``: its head sits at the level ``seat`` and the screw runs
+        to ``inner``. Adds the anchor ``<group>_hole_<k>`` with a :class:`ScrewHole`."""
+        names = [a.name.value for a in self.anchors]
+        k = 1 + sum(n.startswith(f"{group}_hole_") for n in names)
+        out = frame.z if seat > inner else neg(frame.z)
+        self.anchor(f"{group}_hole_{k}", frame.at(centre, seat), out)
+        self.add_interface(ScrewHole(size=size, depth=abs(seat - inner), thread=False), f"{group}_hole_{k}", group=group)
+
+    def screw_hole(self, group, frame, centre, inner, seat, outer, d, head_d):
         """Clearance hole ``d`` through a wall, from ``inner`` to ``outer``, with a
         counterbore ``head_d`` for the screw head from ``seat`` to ``outer``."""
+        self.takes_screw(group, frame, centre, inner, seat)
         past = 0.5 if outer > inner else -0.5
         self.add(
             frame.disc(self, centre, d / 2, inner - past, outer + past, cut=True),
             frame.disc(self, centre, head_d / 2, seat, outer + past, cut=True),
         )
 
-    def anchor(self, name, at=None, out=Z, x_axis=None):
+    def anchor(self, name, at=None, out=Z, x_axis=None, interface=None):
         """The anchor called ``name``. With ``at``, add it first: +Z points out of the
-        part along ``out``."""
+        part along ``out``, and ``interface`` says what mates there."""
         if at is None:
             return super().anchor(name)
         if x_axis is None:
             x_axis = X if abs(out[0]) < 0.5 else Y
-        return self.add_anchor(make_anchor(name, tuple(map(float, at)), z_axis=out, x_axis=x_axis))
+        made = self.add_anchor(make_anchor(name, tuple(map(float, at)), z_axis=out, x_axis=x_axis))
+        if interface is not None:
+            self.add_interface(interface, name)
+        return made

@@ -60,12 +60,14 @@ turned with the others at zero until two parts touch (`scripts/ranges.py`). A fu
 is where the count stops, not a stop on the arm. Cables are not modelled and stop an arm
 earlier. Several joints near their ends at once can still collide.
 
-The parts are fastened to the servos by their screw holes, through named anchors. The
-zero position of each joint is a choice of this model, not the one the LeRobot
+Every screw is in the model. The parts carry a typed interface at each horn, servo and
+screw hole, and the arms are put together by connecting those. The horns and idler wheels
+turn with the part that is screwed to them. The zero position of each joint is a choice of this model, not the one the LeRobot
 software uses.
 
 The tests look for clashes with every joint at both ends of its range and in six
-poses, on both arms.
+poses, on both arms. They also check that each screw reaches its thread and stops before
+the end of it.
 
 ## Parts
 
@@ -101,17 +103,29 @@ logos and are not remade.
 
 | Part | Comes from |
 |---|---|
-| DYNAMIXEL servos, idler wheels, FPX330-S101 side frame | `cadbuildr-vendor-robotis` |
+| DYNAMIXEL servos, idler wheels, FPX330-S101 side frame, the screws ROBOTIS packs with them | `cadbuildr-vendor-robotis` |
 | Waveshare servo board, one on each base | `cadbuildr-vendor-waveshare` |
-| Screws and nuts of the leader's platform, screws and spacers of the boards | `cadbuildr-stdlib` |
+| Screws and nuts of the leader's platform, screws and spacers of the boards, the longer screws of the follower's two large servos | `cadbuildr-stdlib` |
 
 `koch/dims.py` reads the horn circles, case sizes and case screws of the servos from the
 ROBOTIS library, so the printed parts and the servos share one set of numbers. The places
 of the connectors on the servo board are read from pictures, to about 0.5 mm. The
 length of its spacers, 8 mm, is chosen here.
 
-The screws that hold the servos, the cables, the voltage reducer, the power supplies and
-the clamps are not in the 3D model. [bom/bom.csv](bom/bom.csv) lists what to buy.
+Most screws come in the boxes of the servos and frames. The original names only the M2x5
+screws and nuts of the leader's platform, so these sizes are chosen here:
+
+| Screw | Where |
+|---|---|
+| Countersunk M2.5x12 | Follower base to its servo |
+| Pan head M2.5x10 | Follower shoulder rotation to its servo |
+| ROBOTIS M2x4, heads sunk 0.7 mm into the floor | Follower shoulder rotation to the horn below it |
+
+The two M2.5 kinds replace the short screws of the XL430's own case. The spacers of the
+servo boards are pressed into their pockets.
+
+The cables, the voltage reducer, the power supplies and the clamps are not in the 3D
+model. [bom/bom.csv](bom/bom.csv) lists what to buy.
 
 ## Credits and licence
 

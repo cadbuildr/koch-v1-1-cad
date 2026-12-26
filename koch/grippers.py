@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 from ._geom import END, SIDE, TOP, X, Y, Z, Printed, arc, common, corners, join, neg, rect, sweep, symmetric
-from .dims import M2, M2_HEAD, UNDER_HEAD, WALL, XL330, grid
+from .dims import CASE_SCREW, HORN_SCREW, M2, M2_HEAD, SUNK_HORN_SCREW, UNDER_HEAD, WALL, XL330, grid
 
 
 class FollowerGripperStatic(Printed):
@@ -16,6 +16,7 @@ class FollowerGripperStatic(Printed):
     """
 
     designation = "Koch follower gripper, static part"
+    SCREWS = {"horn": SUNK_HORN_SCREW, "servo": CASE_SCREW}
     arm = "follower"
     HALF = 14.75
     PLATE_X = (-17.5, 20.25)
@@ -64,13 +65,13 @@ class FollowerGripperStatic(Printed):
             self.add(SIDE.prism(self, fillet, lx - lr, lx + lr))
         self.add(END.disc(self, (-15.0, -5.15), M2 / 2, -w, w, cut=True))
         for hole in servo.horn_holes:
-            self.screw_hole(TOP, hole, 0, -UNDER_HEAD, -t, M2, M2_HEAD)
+            self.screw_hole("horn", TOP, hole, 0, -UNDER_HEAD, -t, M2, M2_HEAD)
         for s in (-1, 1):
             for n in (-1, 1):
                 at = (self.SCREW_X, self.SCREW_Z + n * servo.body_screws[1] / 2)
-                self.screw_hole(END, at, s * py, s * (w - 1.6), s * w, M2, M2_HEAD)
-        self.anchor("horn", (0, 0, 0), Z, x_axis=neg(Y))
-        self.anchor("servo", (self.SCREW_X, 0, self.SCREW_Z), neg(X), x_axis=Y)
+                self.screw_hole("servo", END, at, s * py, s * (w - 1.6), s * w, M2, M2_HEAD)
+        self.anchor("horn", (0, 0, 0), Z, x_axis=neg(Y), interface=servo.horn_seat())
+        self.anchor("servo", (self.SCREW_X, 0, self.SCREW_Z), neg(X), x_axis=Y, interface=servo.case_seat("case_end"))
         self.anchor("tip", (8.74, 0, tip + 2.5), neg(X))
 
 
@@ -81,6 +82,7 @@ class FollowerGripperMoving(Printed):
     """
 
     designation = "Koch follower gripper, moving part"
+    SCREWS = {"horn": HORN_SCREW, "idler": HORN_SCREW}
     arm = "follower"
     ROUND = 8.0
     CLEAR = 15.5  # radius kept free for the servo's end
@@ -115,8 +117,11 @@ class FollowerGripperMoving(Printed):
         self.add(END.disc(self, self.CLEAR_AT, self.CLEAR, -gap, gap, cut=True))
         for hole in servo.horn_holes:
             self.add(END.disc(self, hole, M2 / 2, -w - 1, w + 1, cut=True))
-        self.anchor("horn", (0, gap, 0), neg(Y), x_axis=neg(Z))
-        self.anchor("idler", (0, -gap, 0), Y, x_axis=neg(Z))
+            self.takes_screw("horn", END, hole, -gap, -w)
+            self.takes_screw("idler", END, hole, gap, w)
+        self.anchor("horn", (0, gap, 0), neg(Y), x_axis=neg(Z), interface=servo.horn_seat())
+        # where the idler wheel ends: the play of the fork is on this side
+        self.anchor("idler", (0, gap - servo.fork, 0), Y, x_axis=neg(Z), interface=servo.horn_seat())
         self.anchor("tip", (13.14, 0, tip + 2.5), X)
 
 
@@ -129,6 +134,7 @@ class LeaderGripperHandle(Printed):
     """
 
     designation = "Koch leader gripper handle"
+    SCREWS = {"horn": SUNK_HORN_SCREW, "servo": CASE_SCREW}
     arm = "leader"
     SHELL_X, SHELL_Y = (-14.063, 12.937), (-9.0, 29.0)
     WALL_X = 2.0  # the shell's side walls
@@ -163,14 +169,15 @@ class LeaderGripperHandle(Printed):
         self.add(TOP.loft(self, (ring, bottom - grip), (shell, bottom)))
 
         for hole in servo.horn_holes:
-            self.screw_hole(TOP, hole, 0, -UNDER_HEAD, -WALL, M2, M2_HEAD)
+            self.screw_hole("horn", TOP, hole, 0, -UNDER_HEAD, -WALL, M2, M2_HEAD)
         for s, face, inner in ((1, x1, i1), (-1, x0, i0)):
             for at in grid(servo.body_screws, (self.SCREW_Y, self.SCREW_Z)):
                 if at[0] < 0 and (s < 0 or at[1] < -10):
                     continue  # no wall there
-                self.screw_hole(SIDE, at, inner, face - s * self.SCREW_SEAT, face, self.SCREW, M2_HEAD)
-        self.anchor("horn", (0, 0, 0), Z, x_axis=neg(Y))
-        self.anchor("servo", (mid, self.SCREW_Y + servo.body_screws[0] / 2, self.SCREW_Z), neg(Y), x_axis=neg(X))
+                self.screw_hole("servo", SIDE, at, inner, face - s * self.SCREW_SEAT, face, self.SCREW, M2_HEAD)
+        self.anchor("horn", (0, 0, 0), Z, x_axis=neg(Y), interface=servo.horn_seat())
+        at = (mid, self.SCREW_Y + servo.body_screws[0] / 2, self.SCREW_Z)
+        self.anchor("servo", at, neg(Y), x_axis=neg(X), interface=servo.case_seat("case_end"))
 
 
 class LeaderGripperTrigger(Printed):
@@ -180,6 +187,7 @@ class LeaderGripperTrigger(Printed):
     """
 
     designation = "Koch leader gripper trigger"
+    SCREWS = {"horn": HORN_SCREW}
     arm = "leader"
     WIDTH, HORN, ROUND = 23.0, 10.0, 4.0
     STEP = 8.0  # how far the lever's root stands out, at 45 degrees
@@ -215,7 +223,8 @@ class LeaderGripperTrigger(Printed):
         self.add(SIDE.disc(self, (0, 0), self.BORE / 2, w - WALL - 1, w + 1, cut=True))
         for hole in servo.horn_holes:
             self.add(SIDE.disc(self, hole, M2 / 2, w - WALL - 1, w + 1, cut=True))
-        self.anchor("horn", (w - WALL, 0, 0), neg(X), x_axis=neg(Z))
+            self.takes_screw("horn", SIDE, hole, w - WALL, w)
+        self.anchor("horn", (w - WALL, 0, 0), neg(X), x_axis=neg(Z), interface=servo.horn_seat())
 
 
 __all__ = ["FollowerGripperMoving", "FollowerGripperStatic", "LeaderGripperHandle", "LeaderGripperTrigger"]

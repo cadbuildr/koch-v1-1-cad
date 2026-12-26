@@ -4,8 +4,6 @@ const L = window.landmark, calm = matchMedia('(prefers-reduced-motion: reduce)')
 const { chain: CHAIN, tip: TIP, joints: JOINTS, poses: POSES } = JSON.parse(document.getElementById('arms').textContent);
 // where each arm stands: a turn about Z, then a shift
 const STAND = { f: [180, -14, 6], l: [-90, 14, 8.2] };
-// how far each piece moves out when the arms come apart: up, forward, sideways
-const OUT = { 0: [0, 0, 0], '0s': [3.2, 0, 0], 1: [6.6, 0, 0], '1s': [8.8, -5.5, 0], 2: [12, 0, 0], '2s': [15, 0, 0], 3: [15.5, 5, 0], '3s': [15.5, 8.5, 0], 4: [18.5, 11, 0], '4s': [13.5, 11, 0], 5: [9.5, 11, 0], '5s': [9.5, 11, 6], 6: [6.5, 6, 0] };
 const lead = POSES.home.slice(), copy = lead.slice(); let goal = lead.slice(), from = lead.slice(), t0 = 0, span = 1, apart = 0, apartTo = 0, apartFrom = 0;
 let long = false, running = false, last = 0, n = 0;
 
@@ -27,9 +25,11 @@ function place(arm, q) {
     if (k) m = mul(m, turn(chain[k - 1].axis, mm(chain[k - 1].at), q[k - 1]));
     // with the longer upper arm everything after the elbow is the same part, 4 cm further up
     const more = arm === 'f' && long && k > 2 ? 4 : 0;
-    for (const s of ['', 's']) {
-      const [up, f, side] = OUT[k + s] ?? OUT[k], name = arm + k + (arm === 'f' && k === 2 && long ? 'x' : '') + s;
-      put(name, mul(m, shift((fwd[0] * f + fwd[1] * side) * apart, (fwd[1] * f + fwd[0] * side) * apart, up * apart + more)));
+    for (const s of ['', 's', 't']) {
+      const name = arm + k + (arm === 'f' && k === 2 && long ? 'x' : '') + s;
+      put(name, mul(m, shift(0, 0, more)));
+      // every piece carries its own way out: parts along the arm, fasteners along their axis
+      for (const n of L.layers[name]?.group?.children ?? []) { const o = n.userData.out; if (o) n.position.set(o[0] * apart * 100, o[1] * apart * 100, o[2] * apart * 100); }
     }
     if (k === 5 && arm === 'f') { const p = mm(TIP); p[2] += more; report([0, 4, 8].map(i => m[i] * p[0] + m[i + 1] * p[1] + m[i + 2] * p[2] + m[i + 3]), [x, y - 1.2]); }
   }
@@ -61,8 +61,8 @@ function aim(q, a = 0, ms = 1500) { from = lead.slice(); goal = q.slice(); apart
 function size(on) {
   if (on === long) return; long = on;
   document.querySelectorAll('[data-long]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.long === '1') === on)));
-  for (const s of ['', 's']) { const a = L.layers['f2' + s], b = L.layers['f2x' + s]; a.goal = on ? 0 : 1; b.goal = on ? 1 : 0; }
-  L.enterLayers?.(); if (on) for (const k of ['f2x', 'f2xs']) if (L.layers[k].state === 'idle') load(k);
+  for (const s of ['', 's', 't']) { const a = L.layers['f2' + s], b = L.layers['f2x' + s]; a.goal = on ? 0 : 1; b.goal = on ? 1 : 0; }
+  L.enterLayers?.(); if (on) for (const k of ['f2x', 'f2xs', 'f2xt']) if (L.layers[k].state === 'idle') load(k);
   apply();
 }
 function load(k) { const b = document.querySelector(`[data-layer="${k}"]`); if (b) { b.checked = true; b.dispatchEvent(new Event('change')); } }

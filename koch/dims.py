@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from cadbuildr.foundation.interfaces import Interface, NutSeat, mate_rule
+from cadbuildr.vendors.robotis import MountSeat, OutputSeat, case_pattern
 from cadbuildr.vendors.robotis.dims import IDLERS, SIZE_CLASSES
 
 
@@ -18,6 +20,7 @@ class Servo:
     axis_end: float  # from the horn axis to the near end of the case
     horn: tuple  # diameter, and height over the case
     idler: tuple  # the same for the idler wheel on the back
+    horn_screw: str  # thread of the horn screws
 
     @property
     def fork(self):
@@ -39,6 +42,14 @@ class Servo:
         r = self.horn_circle / 2
         return ((r, 0.0), (0.0, r), (-r, 0.0), (0.0, -r))
 
+    def horn_seat(self):
+        """Interface of a face that is screwed to the horn or to the idler wheel."""
+        return OutputSeat(pattern=f"4x{self.horn_screw}@PCD{self.horn_circle:g}")
+
+    def case_seat(self, side):
+        """Interface of a face that holds the case by its screws at ``side``."""
+        return MountSeat(pattern=case_pattern(self.name, side))
+
 
 def _servo(size, idler):
     """The sizes of a DYNAMIXEL and its idler wheel, from the ROBOTIS part library."""
@@ -52,6 +63,7 @@ def _servo(size, idler):
         axis_end=d["axis_to_top"],
         horn=(d["horn_d"], d["front_horn_h"]),
         idler=(wheel["d"], wheel["h"]),
+        horn_screw=d["horn_screw"],
     )
 
 
@@ -63,12 +75,30 @@ M2 = 2.4  # clearance hole
 M2_HEAD = 5.0  # counterbore for the head
 M2_NUT = 4.1  # pocket, across flats
 UNDER_HEAD = 1.4  # plastic left under a screw head
+#: ROBOTIS's own screws, by the wall they go through
+HORN_SCREW = "PHS M2x6 TAP"  # horn or idler wheel of an XL330, through a full wall
+SUNK_HORN_SCREW = "PHS M2x4 TAP"  # the same, with the head sunk
+CASE_SCREW = "PHS M2x8 TAP"  # case of an XL330
 WALL = 3.0
 
 #: The servo board both bases carry on four posts, each with a pocket for a hex spacer.
 BOARD_HOLES = (37.0, 28.0)
 BOARD_POST = 8.0
 BOARD_NUT = 5.0  # across the flats of an M2.5 spacer
+
+
+class SpacerPocket(Interface):
+    """Bottom of a pocket that a hex spacer is pressed into (+Z out of it)."""
+
+    PARAMS = ("size",)
+    ROLE = "female"
+
+
+@mate_rule(NutSeat, SpacerPocket, equal=["size"])
+def spacer_in_pocket(spacer, pocket, ctx):
+    """A hex spacer stands on the bottom of its pocket."""
+    return None
+
 
 #: Screws between the leader's base and its platform.
 PLATFORM_HOLES = (70.5, 28.0)

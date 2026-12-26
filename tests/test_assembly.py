@@ -6,7 +6,12 @@ from itertools import combinations
 import castiron
 import numpy as np
 import pytest
+from cadbuildr.foundation.compute_functions import component_frames
+from cadbuildr.foundation.interfaces import ScrewHole
+from cadbuildr.foundation.interfaces.connect import spec_of
 from cadbuildr.foundation.interference import solid_overlap
+from cadbuildr.foundation.math_utils import quaternion_rotate_vector, tf_relative_to_frame
+from cadbuildr.stdlib.fasteners import Fastener, HexNut, HexStandoff
 
 import koch
 from koch import JOINTS, Pose
@@ -49,11 +54,52 @@ def bodies(arm, pose, **size):
     return found
 
 
-def clashes(solids):
+@lru_cache(maxsize=2)
+def threads(arm):
+    """Every screw with what it turns into, at rest: name -> (part, reach, hole, d)."""
+    made = ARMS[arm][0]()
+    frames = component_frames(made)
+
+    def world(component, name):
+        anchor = next(a for a in component.anchors if a.name.value == name)
+        t, q = tf_relative_to_frame(anchor.frame, frames)
+        return np.array(t), np.array(quaternion_rotate_vector(list(q), [0.0, 0.0, 1.0]))
+
+    screws, holes = [], []
+    for c in made.components:
+        name, part = c.name.value, c._source_component
+        if isinstance(part, Fastener):
+            screws.append((name, part, *world(c, "head_seat")))
+        elif isinstance(part, HexStandoff):
+            holes.append((name, *world(c, "top"), part.length))
+        elif isinstance(part, HexNut):
+            # the shank comes in through the seat and may pass the nut
+            holes.append((name, *world(c, "bottom"), 99.0))
+        else:
+            for node in getattr(part, "interfaces", []):
+                spec = spec_of(node)
+                if isinstance(spec, ScrewHole) and spec.thread:
+                    holes.append((name, *world(c, node.anchor.name.value), spec.depth))
+    found = {}
+    for name, screw, seat, down in screws:
+        into = []
+        for part, face, out, deep in holes:
+            along = (face - seat) @ down
+            off = np.linalg.norm(face - seat - along * down)
+            if off < 0.2 and down @ out < -0.999 and -1e-6 < along < screw.body_height:
+                into.append((along, part, deep))
+        found[name] = [(part, screw.body_height - along, deep, 2 * screw.body_radius) for along, part, deep in sorted(into)]
+    return found
+
+
+def clashes(solids, arm):
+    into = {name: {part for part, *_ in found} for name, found in threads(arm).items()}
     found = {}
     for a, b in combinations(sorted(solids), 2):
         if a.startswith(BOARD) and b.startswith(BOARD):
             continue  # pins stand in the board's own holes
+        if a in into.get(b, ()) or b in into.get(a, ()):
+            continue  # a thread and its hole, checked below
         (va, _), (vb, _) = solids[a], solids[b]
         if (np.minimum(va.max(0), vb.max(0)) - np.maximum(va.min(0), vb.min(0)) > 1e-3).all():
             volume = solid_overlap(solids[a], solids[b])[0]
@@ -64,20 +110,20 @@ def clashes(solids):
 
 @pytest.mark.parametrize("arm,name,pose", CASES, ids=[f"{a}-{n}" for a, n, _ in CASES])
 def test_nothing_clashes(arm, name, pose):
-    assert clashes(bodies(arm, pose)) == {}
+    assert clashes(bodies(arm, pose), arm) == {}
 
 
 @pytest.mark.parametrize("name", POSES)
 @pytest.mark.parametrize("arm,size", [("follower", {"upper": 140.3}), ("leader", {"upper": 132.5, "height": 70.0})])
 def test_longer_arms_do_not_clash(arm, size, name):
-    assert clashes(bodies(arm, POSES[name], **size)) == {}
+    assert clashes(bodies(arm, POSES[name], **size), arm) == {}
 
 
 def test_the_check_finds_a_part_that_is_moved():
     solids = dict(bodies("follower", HOME))
     v, t = solids["elbow_servo"]
     solids["elbow_servo"] = (v + [2.0, 0.0, 0.0], t)  # 0.25 mm of play on each side
-    assert any("elbow_servo" in pair for pair in clashes(solids))
+    assert any("elbow_servo" in pair for pair in clashes(solids, "follower"))
 
 
 @pytest.mark.parametrize("arm", ARMS)
@@ -113,3 +159,41 @@ def test_the_gripper_opens():
 
     assert 0 < gap(HOME) < 5
     assert gap(HOME.turned(gripper=20)) > gap(HOME) + 10
+
+
+@pytest.mark.parametrize("arm", ARMS)
+def test_every_screw_turns_into_one_thread(arm):
+    for name, found in threads(arm).items():
+        assert len(found) == 1, (name, found)
+        _, reach, deep, d = found[0]
+        assert reach >= d - 1e-6, (name, reach)
+        assert reach <= deep + 1e-6, (name, reach, deep)
+
+
+@pytest.mark.parametrize("arm", ARMS)
+def test_every_hole_of_the_printed_parts_has_its_screw(arm):
+    made = ARMS[arm][0]()
+    names = {c.name.value for c in made.components}
+    for c in made.components:
+        part = c._source_component
+        for node in getattr(part, "interfaces", []) if hasattr(part, "SCREWS") else ():
+            if node.group is not None:
+                group, k = node.anchor.name.value.rsplit("_hole_", 1)
+                assert {f"{c.name.value}_{group}_screw_{k}", f"{group}_screw_{k}"} & names, (c.name.value, group, k)
+
+
+@pytest.mark.parametrize("arm", ARMS)
+def test_the_joints_are_sound(arm):
+    found = ARMS[arm][0](POSES["pick"]).check(recursive=False)
+    assert [i for i in found if i["severity"] == "error"] == []
+
+
+@pytest.mark.parametrize("arm", ARMS)
+@pytest.mark.parametrize("joint", ("lift", "elbow", "wrist", "roll", "gripper"))
+def test_screws_and_horn_turn_with_the_part(arm, joint):
+    """Each keeps its distance to the part it holds when the joint turns."""
+    part = {"lift": "upper_arm", "elbow": "forearm", "wrist": "wrist_bracket", "roll": {"follower": "fixed_finger", "leader": "handle"}[arm], "gripper": {"follower": "moving_finger", "leader": "trigger"}[arm]}[joint]
+    rest, turned = bodies(arm, HOME), bodies(arm, Pose(**{joint: 20.0}))
+    for name in (f"{part}_horn_screw_1", f"{joint}_servo_horn"):
+        spans = [np.linalg.norm(b[part][0][:50, None] - b[name][0][None, :50], axis=2) for b in (rest, turned)]
+        assert np.abs(spans[0] - spans[1]).max() < 1e-3

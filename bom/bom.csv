@@ -11,9 +11,9 @@ find_number,part_number,description,quantity,unit,make,material,notes
 10,KOCH-10,Leader shoulder to elbow,1,ea,make,PLA+,LeaderShoulderToElbow
 11,KOCH-11,Leader gripper handle,1,ea,make,PLA+,LeaderGripperHandle
 12,KOCH-12,Leader gripper trigger,1,ea,make,PLA+,LeaderGripperTrigger
-13,XL430-W250-T,DYNAMIXEL XL430-W250-T servo,2,ea,buy,,follower; cadbuildr.vendors.robotis.DynamixelXServo; its screws are not counted here
-14,XL330-M288-T,DYNAMIXEL XL330-M288-T servo,4,ea,buy,,follower; cadbuildr.vendors.robotis.DynamixelXServo; its screws are not counted here
-15,XL330-M077-T,DYNAMIXEL XL330-M077-T servo,6,ea,buy,,leader; cadbuildr.vendors.robotis.DynamixelXServo; its screws are not counted here
+13,XL430-W250-T,DYNAMIXEL XL430-W250-T servo,2,ea,buy,,follower; cadbuildr.vendors.robotis.DynamixelXServo
+14,XL330-M288-T,DYNAMIXEL XL330-M288-T servo,4,ea,buy,,follower; cadbuildr.vendors.robotis.DynamixelXServo
+15,XL330-M077-T,DYNAMIXEL XL330-M077-T servo,6,ea,buy,,leader; cadbuildr.vendors.robotis.DynamixelXServo
 16,FPX330-H101,"XL330 frame and idler wheel, set of 4",2,set,buy,,one set per arm; three idler wheels of each are used: cadbuildr.vendors.robotis.IdlerWheel; the frames are not used
 17,FPX330-S101,XL330 side frame,1,ea,buy,,leader; cadbuildr.vendors.robotis.SideFrame; sold in a set of 4; Koch v1.1 also offers it as a print
 18,HN11-I101,XL430 idler wheel set,1,set,buy,,follower; cadbuildr.vendors.robotis.IdlerWheel
@@ -22,9 +22,21 @@ find_number,part_number,description,quantity,unit,make,material,notes
 21,,Pan head screw M2.5x5,8,ea,buy,steel,servo board; cadbuildr.stdlib.fasteners.PanHeadScrew
 22,,Pan head screw M2x5,4,ea,buy,steel,leader platform to leader base; cadbuildr.stdlib.fasteners.PanHeadScrew
 23,,Hex nut M2,4,ea,buy,steel,leader platform; cadbuildr.stdlib.fasteners.HexNut
-24,,Voltage reducer 12 V to 5 V,1,ea,buy,,follower; not in the 3D model
-25,,5 V power supply,1,ea,buy,,leader; not in the 3D model
-26,,12 V power supply,1,ea,buy,,follower; not in the 3D model
-27,,Jumper wire set,2,set,buy,,one per arm; not in the 3D model
-28,,USB-C cable,2,ea,buy,,one per arm; not in the 3D model
-29,,Table clamp,2,ea,buy,,one per arm; not in the 3D model
+24,,Countersunk slotted screw M2.5x12,4,ea,buy,steel,follower base to its servo; size chosen here; cadbuildr.stdlib.fasteners.CountersunkSlottedScrew
+25,,Pan head screw M2.5x10,4,ea,buy,steel,follower shoulder rotation to its servo; size chosen here; cadbuildr.stdlib.fasteners.PanHeadScrew
+26,PHS M2x6 TAP,ROBOTIS tapping screw PHS M2x6,52,ea,buy,steel,horns and idler wheels of the XL330 servos; comes with each XL330; cadbuildr.vendors.robotis.ServoScrew
+27,PHS M2x8 TAP,ROBOTIS tapping screw PHS M2x8,41,ea,buy,steel,cases of the XL330 servos; comes with each XL330; cadbuildr.vendors.robotis.ServoScrew
+28,PHS M2x4 TAP,ROBOTIS tapping screw PHS M2x4,12,ea,buy,steel,"fixed finger, handle and side frame to their horns; comes with the FPX330 sets; cadbuildr.vendors.robotis.ServoScrew"
+29,PHS M2x5,ROBOTIS screw PHS M2x5,8,ea,buy,steel,follower upper arm to horn and idler wheel; comes with the XL430 and the HN11-I101 set; cadbuildr.vendors.robotis.ServoScrew
+30,PHS M2x4,ROBOTIS screw PHS M2x4,4,ea,buy,steel,follower shoulder rotation to its horn; size chosen here; comes with the FPX330 sets; cadbuildr.vendors.robotis.ServoScrew
+31,BHS M2.6x6 TAP,ROBOTIS tapping screw BHS M2.6x6,6,ea,buy,steel,middle of the X330 idler wheels; comes with the FPX330-H101 set; cadbuildr.vendors.robotis.ServoScrew
+32,FHS M2.5x5,ROBOTIS screw FHS M2.5x5,1,ea,buy,steel,middle of the HN11-I101 idler wheel; comes with its set; ROBOTIS lists it as M3x5 and draws a 2.8 mm hole; cadbuildr.vendors.robotis.ServoScrew
+33,BHS M2.6x8 TAP,ROBOTIS tapping screw BHS M2.6x8,10,ea,buy,steel,holds the horn of an XL330; mounted when it is delivered; cadbuildr.vendors.robotis.ServoScrew
+34,FHS M2.6x8 TAP,ROBOTIS tapping screw FHS M2.6x8,2,ea,buy,steel,holds the horn of an XL430; mounted when it is delivered; cadbuildr.vendors.robotis.ServoScrew
+35,FHS M2.5x10,ROBOTIS screw FHS M2.5x10,8,ea,buy,steel,case of an XL430; mounted when it is delivered; the other eight come out for the longer screws; cadbuildr.vendors.robotis.ServoScrew
+36,,Voltage reducer 12 V to 5 V,1,ea,buy,,follower; not in the 3D model
+37,,5 V power supply,1,ea,buy,,leader; not in the 3D model
+38,,12 V power supply,1,ea,buy,,follower; not in the 3D model
+39,,Jumper wire set,2,set,buy,,one per arm; not in the 3D model
+40,,USB-C cable,2,ea,buy,,one per arm; not in the 3D model
+41,,Table clamp,2,ea,buy,,one per arm; not in the 3D model

@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+from cadbuildr.foundation.interfaces import PlaneFace, ScrewHole
+from cadbuildr.stdlib.fasteners import CountersunkSlottedScrew, PanHeadScrew
+
 from ._geom import END, SIDE, TOP, X, Y, Z, Printed, corners, hexagon, join, neg, rect, sweep, through
 from .dims import (
     BOARD_HOLES,
     BOARD_NUT,
     BOARD_POST,
+    CASE_SCREW,
     M2,
     M2_HEAD,
     M2_NUT,
@@ -15,6 +19,7 @@ from .dims import (
     WALL,
     XL330,
     XL430,
+    SpacerPocket,
     grid,
 )
 
@@ -27,7 +32,7 @@ class _Base(Printed):
                 TOP.disc(self, (x, y), BOARD_POST / 2, foot, top),
                 TOP.prism(self, hexagon(x, y, BOARD_NUT), nut_floor, top + 1, cut=True),
             )
-            self.anchor(f"spacer_{k}", (x, y, nut_floor))
+            self.anchor(f"spacer_{k}", (x, y, nut_floor), interface=SpacerPocket(size="M2.5"))
 
 
 class FollowerBase(_Base):
@@ -40,6 +45,8 @@ class FollowerBase(_Base):
     designation = "Koch follower base"
     arm = "follower"
     SCREW, SCREW_HEAD = 3.1, 7.0  # countersunk, from below
+    FLAT_HEAD = 5.5  # M2.5: it sits where the countersink is this wide
+    SCREWS = {"servo": (CountersunkSlottedScrew, "M2.5", 12)}
     RIB = (14.5, 18.5)
     RIB_TOP = 9.0
     BACK, FRONT = -56.0, 24.0
@@ -73,7 +80,8 @@ class FollowerBase(_Base):
             r, h = self.SCREW / 2, self.SCREW_HEAD / 2
             self.add(TOP.disc(self, (x, y), r, -1, WALL + 1, cut=True))
             self.add(TOP.cone(self, (x, y), h + 0.5, -0.5, r, h - r, cut=True))
-        self.anchor("servo", (0, 0, WALL), x_axis=neg(Y))
+            self.takes_screw("servo", TOP, (x, y), WALL, (self.SCREW_HEAD - self.FLAT_HEAD) / 2, "M2.5")
+        self.anchor("servo", (0, 0, WALL), x_axis=neg(Y), interface=servo.case_seat("case_rear"))
         self.anchor("table", (0, 0, 0), neg(Z))
         self.anchor("converter", ((cx0 + cx1) / 2, (cy0 + cy1) / 2, WALL))
 
@@ -99,6 +107,8 @@ class FollowerShoulderRotation(Printed):
     STEP = 18.5  # outside of the thinner side walls
     BORE = 10.0
     SCREW, SCREW_Z = 2.9, 6.3
+    SUNK = 1.2  # plastic left under the horn screws: the servo above leaves no room for heads
+    SCREWS = {"horn": "PHS M2x4", "servo": (PanHeadScrew, "M2.5", 10)}
 
     def __init__(self, servo=XL430):
         super().__init__()
@@ -127,15 +137,17 @@ class FollowerShoulderRotation(Printed):
         for k, outside in ((-1, w), (1, self.STEP)):
             at = (mid + k * servo.body_screws[0] / 2, self.SCREW_Z)
             self.add(SIDE.disc(self, at, self.SCREW / 2, -w - 1, w + 1, cut=True))
+            for s in (-1, 1):
+                self.takes_screw("servo", SIDE, at, s * half, s * outside, "M2.5")
             if k == 1:
                 for s in (-1, 1):
                     r = self.SCREW / 2
                     self.add(SIDE.cone(self, at, r + 0.8, s * (outside + 0.2), r, s * (outside - 0.6), cut=True))
         self.add(TOP.disc(self, (0, 0), self.BORE / 2, -1, self.FLOOR + 1, cut=True))
         for hole in servo.horn_holes:
-            self.add(TOP.disc(self, hole, M2 / 2, -1, self.FLOOR + 1, cut=True))
-        self.anchor("horn", (0, 0, 0), neg(Z))
-        self.anchor("servo", (0, mid, self.SCREW_Z + servo.body_screws[1] / 2))
+            self.screw_hole("horn", TOP, hole, 0, self.SUNK, self.FLOOR, M2, M2_HEAD)
+        self.anchor("horn", (0, 0, 0), neg(Z), interface=servo.horn_seat())
+        self.anchor("servo", (0, mid, self.SCREW_Z), x_axis=X, interface=servo.case_seat("case_left"))
 
 
 class LeaderBase(_Base):
@@ -149,6 +161,7 @@ class LeaderBase(_Base):
     PLATE = (-73.0, 20.0)
     HALF, CORNER, THICK = 18.0, 4.0, 4.0
     PLATFORM_X = -26.5  # middle of the platform
+    SCREWS = {"servo": CASE_SCREW, "platform": (PanHeadScrew, "M2", 5)}
 
     def __init__(self, servo=XL330):
         super().__init__()
@@ -159,12 +172,11 @@ class LeaderBase(_Base):
             self.add(TOP.prism(self, rect(*window, 1.5), -1, self.THICK + 1, cut=True))
         self.board_posts((x0 + 22.5, 0), 1, 11.0, 4.5)
         for hole in grid(servo.body_screws):  # heads below
-            self.screw_hole(TOP, hole, self.THICK, self.THICK - UNDER_HEAD, 0, M2, M2_HEAD)
-        for k, hole in enumerate(grid(PLATFORM_HOLES, (self.PLATFORM_X, 0)), 1):  # heads above
-            self.screw_hole(TOP, hole, 0, UNDER_HEAD, self.THICK, M2, M2_HEAD)
-            self.anchor(f"screw_{k}", (*hole, UNDER_HEAD))
-        self.anchor("servo", (0, 0, self.THICK), x_axis=neg(X))
-        self.anchor("platform", (self.PLATFORM_X, 0, 0), neg(Z))
+            self.screw_hole("servo", TOP, hole, self.THICK, self.THICK - UNDER_HEAD, 0, M2, M2_HEAD)
+        for hole in grid(PLATFORM_HOLES, (self.PLATFORM_X, 0)):  # heads above
+            self.screw_hole("platform", TOP, hole, 0, UNDER_HEAD, self.THICK, M2, M2_HEAD)
+        self.anchor("servo", (0, 0, self.THICK), x_axis=neg(X), interface=servo.case_seat("case_rear"))
+        self.anchor("platform", (self.PLATFORM_X, 0, 0), neg(Z), interface=PlaneFace(name="platform"))
 
 
 class LeaderPlatform(Printed):
@@ -196,8 +208,9 @@ class LeaderPlatform(Printed):
             self.add(TOP.disc(self, (x, y), M2 / 2, height - WALL - 1, height + 1, cut=True))
             nut = hexagon(x, y, M2_NUT)
             self.add(TOP.prism(self, nut, height - WALL - 0.5, height - WALL + self.NUT_DEPTH, cut=True))
-            self.anchor(f"nut_{k}", (x, y, height - WALL + self.NUT_DEPTH), neg(Z))
-        self.anchor("base", (0, 0, height))
+            seat = height - WALL + self.NUT_DEPTH
+            self.anchor(f"nut_{k}", (x, y, seat), neg(Z), interface=ScrewHole(size="M2", depth=height - seat, thread=False))
+        self.anchor("base", (0, 0, height), interface=PlaneFace(name="platform"))
         self.anchor("table", (0, 0, 0), neg(Z))
 
 

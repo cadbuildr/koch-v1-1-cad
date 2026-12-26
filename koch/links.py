@@ -4,7 +4,7 @@ from the horn axis at one end to the first screws of the servo at the other."""
 from __future__ import annotations
 
 from ._geom import SIDE, TOP, X, Y, Z, Printed, arc, common, corners, join, neg, rect, sweep, symmetric, through
-from .dims import M2, M2_HEAD, UNDER_HEAD, WALL, XL330, XL430, grid
+from .dims import CASE_SCREW, HORN_SCREW, M2, M2_HEAD, UNDER_HEAD, WALL, XL330, XL430, grid
 
 
 class ElbowToWrist(Printed):
@@ -15,6 +15,7 @@ class ElbowToWrist(Printed):
     """
 
     designation = "Koch elbow to wrist bracket"
+    SCREWS = {"horn": HORN_SCREW, "idler": HORN_SCREW, "servo": CASE_SCREW}
     PLATE_X = (-17.75, 24.25)
     PLATE_Y = 11.0
     EAR = 9.0  # half width, and radius of the round end
@@ -35,11 +36,14 @@ class ElbowToWrist(Printed):
             self.add(TOP.prism(self, rect(*self.WAIST_X, a, b), z0 - 1, z1 + 1, cut=True))
         for hole in servo.horn_holes:
             self.add(SIDE.disc(self, hole, M2 / 2, -inside - WALL - 1, inside + WALL + 1, cut=True))
+            self.takes_screw("horn", SIDE, hole, -inside, -inside - WALL)
+            self.takes_screw("idler", SIDE, hole, inside, inside + WALL)
         for hole in grid(servo.body_screws, (self.MOUNT_X, 0)):
-            self.screw_hole(TOP, hole, z0, z0 + UNDER_HEAD, z1, M2, M2_HEAD)
-        self.anchor("horn", (-inside, 0, 0), X, x_axis=Z)
-        self.anchor("idler", (inside, 0, 0), neg(X), x_axis=Z)
-        self.anchor("servo", (self.MOUNT_X, 0, z0), neg(Z))
+            self.screw_hole("servo", TOP, hole, z0, z0 + UNDER_HEAD, z1, M2, M2_HEAD)
+        self.anchor("horn", (-inside, 0, 0), X, x_axis=Z, interface=servo.horn_seat())
+        # where the idler wheel ends: the play of the fork is on this side
+        self.anchor("idler", (servo.fork - inside, 0, 0), neg(X), x_axis=Z, interface=servo.horn_seat())
+        self.anchor("servo", (self.MOUNT_X, 0, z0), neg(Z), interface=servo.case_seat("case_rear"))
 
 
 class ElbowToWristExtension(Printed):
@@ -50,6 +54,7 @@ class ElbowToWristExtension(Printed):
     """
 
     designation = "Koch elbow to wrist extension"
+    SCREWS = {"horn": HORN_SCREW, "idler": HORN_SCREW, "servo": CASE_SCREW}
     HEIGHT = 23.0
     AXIS_Z = 8.474  # horn axis above the underside
     CHEEK = 11.75  # half of the clear width between the cheeks
@@ -74,14 +79,16 @@ class ElbowToWristExtension(Printed):
         self.add(common(TOP.prism(self, plan, low, high), SIDE.prism(self, side, -outer - 1, outer + 1)))
         for hole in servo.horn_holes:
             self.add(SIDE.disc(self, hole, M2 / 2, -outer - 1, outer + 1, cut=True))
+            self.takes_screw("horn", SIDE, hole, gap, outer)
+            self.takes_screw("idler", SIDE, hole, -gap, -outer)
         pitch = servo.body_screws[1] / 2
         for s in (-1, 1):
             for k in (-1, 1):
                 at = (-length, low + self.SCREW_Z + k * pitch)
-                self.screw_hole(SIDE, at, s * self.CHEEK, s * (self.CHEEK + UNDER_HEAD), s * cheek, M2, M2_HEAD)
-        self.anchor("horn", (gap, 0, 0), neg(X), x_axis=Z)
-        self.anchor("idler", (-gap, 0, 0), X, x_axis=Z)
-        self.anchor("servo", (0, -length, low + self.SCREW_Z), neg(Y))
+                self.screw_hole("servo", SIDE, at, s * self.CHEEK, s * (self.CHEEK + UNDER_HEAD), s * cheek, M2, M2_HEAD)
+        self.anchor("horn", (gap, 0, 0), neg(X), x_axis=Z, interface=servo.horn_seat())
+        self.anchor("idler", (-gap, 0, 0), X, x_axis=Z, interface=servo.horn_seat())
+        self.anchor("servo", (0, -length, low + self.SCREW_Z), neg(Y), interface=servo.case_seat("case_end"))
 
 
 class FollowerShoulderToElbow(Printed):
@@ -91,6 +98,7 @@ class FollowerShoulderToElbow(Printed):
     """
 
     designation = "Koch follower shoulder to elbow"
+    SCREWS = {"horn": "PHS M2x5", "idler": "PHS M2x5", "servo": CASE_SCREW}
     arm = "follower"
     ROUND = 13.0  # radius of the fork's end, and height of the axis over the underside
     TRAY_TOP = 11.0  # above the underside
@@ -126,13 +134,15 @@ class FollowerShoulderToElbow(Printed):
         self.add(SIDE.disc(self, (0, 0), self.BOSS / 2, -outer - 1, outer + 1, cut=True))
         for hole in servo.horn_holes:
             self.add(SIDE.disc(self, hole, M2 / 2, -outer - 1, outer + 1, cut=True))
+            self.takes_screw("horn", SIDE, hole, gap, outer)
+            self.takes_screw("idler", SIDE, hole, -gap, -outer)
         for s in (-1, 1):
             for k in (0, 1):
                 at = (length + k * carried.body_screws[1], self.SCREW_Z - r)
-                self.screw_hole(SIDE, at, s * self.TRAY, s * (self.TRAY + UNDER_HEAD), s * cheek, M2, M2_HEAD)
-        self.anchor("horn", (gap, 0, 0), neg(X), x_axis=Y)
-        self.anchor("idler", (-gap, 0, 0), X, x_axis=Y)
-        self.anchor("servo", (0, length + carried.body_screws[1] / 2, self.SCREW_Z - r), Z)
+                self.screw_hole("servo", SIDE, at, s * self.TRAY, s * (self.TRAY + UNDER_HEAD), s * cheek, M2, M2_HEAD)
+        self.anchor("horn", (gap, 0, 0), neg(X), x_axis=Y, interface=servo.horn_seat())
+        self.anchor("idler", (-gap, 0, 0), X, x_axis=Y, interface=servo.horn_seat())
+        self.anchor("servo", (0, length + carried.body_screws[1] / 2, self.SCREW_Z - r), Z, interface=carried.case_seat("case_end"))
 
 
 class LeaderShoulderToElbow(Printed):
@@ -142,6 +152,7 @@ class LeaderShoulderToElbow(Printed):
     """
 
     designation = "Koch leader shoulder to elbow"
+    SCREWS = {"horn": HORN_SCREW, "idler": HORN_SCREW, "servo": CASE_SCREW}
     arm = "leader"
     AXIS_Z = 7.5
     ROUND = 8.5
@@ -178,10 +189,12 @@ class LeaderShoulderToElbow(Printed):
         self.add(TOP.prism(self, pocket, low + WALL, 12, cut=True))
         for hole in servo.horn_holes:
             self.add(SIDE.disc(self, hole, M2 / 2, -outer - 1, outer + 1, cut=True))
+            self.takes_screw("horn", SIDE, hole, gap, outer)
+            self.takes_screw("idler", SIDE, hole, -gap, -outer)
         for s in (-1, 1):
             for n in (0, 1):
                 at = (length + n * servo.body_screws[1], low + self.SCREW_Z)
-                self.screw_hole(SIDE, at, s * self.TRAY, s * (self.TRAY + UNDER_HEAD), s * cheek, M2, M2_HEAD)
-        self.anchor("horn", (gap, 0, 0), neg(X), x_axis=Y)
-        self.anchor("idler", (-gap, 0, 0), X, x_axis=Y)
-        self.anchor("servo", (0, length + servo.body_screws[1] / 2, low + self.SCREW_Z), Z)
+                self.screw_hole("servo", SIDE, at, s * self.TRAY, s * (self.TRAY + UNDER_HEAD), s * cheek, M2, M2_HEAD)
+        self.anchor("horn", (gap, 0, 0), neg(X), x_axis=Y, interface=servo.horn_seat())
+        self.anchor("idler", (-gap, 0, 0), X, x_axis=Y, interface=servo.horn_seat())
+        self.anchor("servo", (0, length + servo.body_screws[1] / 2, low + self.SCREW_Z), Z, interface=servo.case_seat("case_end"))

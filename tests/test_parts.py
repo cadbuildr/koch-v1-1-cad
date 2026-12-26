@@ -8,11 +8,14 @@ import castiron
 import numpy as np
 import pytest
 import trimesh
-from cadbuildr.stdlib.fasteners import HexStandoff
+from cadbuildr.stdlib.fasteners import Fastener, HexStandoff
+from cadbuildr.vendors.robotis import IdlerCap, ServoHorn, ServoScrew
+from cadbuildr.vendors.robotis.dims import SCREWS
 from cadbuildr.vendors.waveshare import BusServoAdapter
 
 import koch
 from koch import dims
+from koch._geom import Printed
 
 ROOT = Path(__file__).parents[1]
 
@@ -103,19 +106,38 @@ def test_bom_counts_the_bought_parts_of_the_arms():
     for arm in (koch.FollowerArm(), koch.LeaderArm()):
         for c in arm.components:
             part = c._source_component
-            if getattr(part, "arm", None) is None:  # not one of the printed parts
-                placed[getattr(part, "sku", None) or " ".join([type(part).__name__, str(getattr(part, "size", ""))]).strip()] += 1
-    rows = {r["part_number"]: int(r["quantity"]) for r in csv.DictReader(open(ROOT / "bom/bom.csv")) if r["part_number"]}
-    listed = {r["description"]: int(r["quantity"]) for r in csv.DictReader(open(ROOT / "bom/bom.csv"))}
-    for number in ("XL430-W250-T", "XL330-M288-T", "XL330-M077-T", "FPX330-S101", "HN11-I101"):
-        assert placed.pop(number) == rows[number]
-    assert placed.pop("X330-IDLER") == 6 <= 4 * rows["FPX330-H101"]
-    assert placed.pop("BusServoAdapter") == rows["BUS-SERVO-ADAPTER-A"]
-    assert placed.pop("PanHeadScrew M2") == listed["Pan head screw M2x5"]
-    assert placed.pop("HexNut M2") == listed["Hex nut M2"]
-    assert placed.pop("HexStandoff M2.5") == listed["Hex spacer M2.5x8, female to female"]
-    assert placed.pop("PanHeadScrew M2.5") == listed["Pan head screw M2.5x5"]
+            if isinstance(part, (Printed, ServoHorn, IdlerCap)):
+                continue  # a horn comes on its servo, a cap in its idler wheel
+            if isinstance(part, Fastener) and not isinstance(part, ServoScrew):
+                placed[f"{type(part).__name__} {part.size}x{part.length:g}"] += 1
+            else:
+                placed[getattr(part, "designation", None) or getattr(part, "sku", None) or type(part).__name__] += 1
+    rows = list(csv.DictReader(open(ROOT / "bom/bom.csv")))
+    numbers = {r["part_number"]: int(r["quantity"]) for r in rows if r["part_number"]}
+    listed = {r["description"]: int(r["quantity"]) for r in rows}
+    for number in ("XL430-W250-T", "XL330-M288-T", "XL330-M077-T", "FPX330-S101", "HN11-I101", *SCREWS):
+        assert placed.pop(number, 0) == numbers.get(number, 0), number
+    assert placed.pop("X330-IDLER") == 6 <= 4 * numbers["FPX330-H101"]
+    assert placed.pop("BusServoAdapter") == numbers["BUS-SERVO-ADAPTER-A"]
+    assert placed.pop("HexNut") == listed["Hex nut M2"]
+    assert placed.pop("HexStandoff") == listed["Hex spacer M2.5x8, female to female"]
+    for kind, name in (("PanHeadScrew", "Pan head screw"), ("CountersunkSlottedScrew", "Countersunk slotted screw")):
+        for key in [k for k in placed if k.startswith(kind)]:
+            assert placed.pop(key) == listed[key.replace(kind, name)], key
     assert not placed
+
+
+def test_the_screws_that_come_with_servos_and_sets_are_enough():
+    """Packing lists of ROBOTIS: screws in each servo box and frame set."""
+    rows = {r["part_number"]: int(r["quantity"]) for r in csv.DictReader(open(ROOT / "bom/bom.csv")) if r["part_number"]}
+    small, large, hinge, idler = rows["XL330-M288-T"] + rows["XL330-M077-T"], rows["XL430-W250-T"], rows["FPX330-H101"], rows["HN11-I101"]
+    assert rows["PHS M2x6 TAP"] <= 6 * small
+    assert rows["PHS M2x8 TAP"] <= 10 * small
+    assert rows["PHS M2x4 TAP"] <= 36 * hinge
+    assert rows["PHS M2x4"] <= 20 * hinge
+    assert rows["PHS M2x5"] <= 5 * large + 5 * idler
+    assert rows["BHS M2.6x6 TAP"] <= 8 * hinge
+    assert rows["BHS M2.6x8 TAP"] == small and rows["FHS M2.6x8 TAP"] == large
 
 
 def test_board_pockets_take_the_board_and_its_spacers():
