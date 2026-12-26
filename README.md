@@ -1,0 +1,123 @@
+# Koch v1.1 robot arms
+
+Parametric Python CAD of **Koch v1.1**, the low-cost leader and follower robot arms
+used with LeRobot. Koch v1.1 is by [Jess Moss](https://github.com/jess-moss/koch-v1-1),
+based on [Alexander Koch's Low-Cost Robot](https://github.com/AlexanderKoch-Koch/low_cost_robot).
+One pose sets the six joints of an arm, and the length of each link is one argument.
+
+This is an independent remake, not made or endorsed by the authors of the original.
+
+![The leader and the follower](preview.png)
+
+[Project page](https://cadbuildr--koch-v1-1.cadbuildr.io/) ·
+[Turn it around in 3D](https://hub.cadbuildr.com/projects/cadbuildr/koch-v1-1) ·
+[Original project](https://github.com/jess-moss/koch-v1-1)
+
+## Install
+
+You need [uv](https://docs.astral.sh/uv/).
+
+```bash
+git clone https://github.com/cadbuildr/koch-v1-1-cad && cd koch-v1-1-cad
+uv sync
+uv run pytest
+```
+
+## Usage
+
+```python
+from cadbuildr.foundation import show
+from koch import FollowerArm, FollowerShoulderToElbow, LeaderArm, Pose
+
+reach = Pose(lift=45, elbow=-35, wrist=-65, gripper=30)   # degrees
+show(FollowerArm(reach))
+show(LeaderArm(reach))                      # the same pose fits both arms
+
+show(FollowerArm(reach, upper=140.3))       # an upper arm 40 mm longer
+show(LeaderArm(height=70))                  # a higher platform
+show(FollowerShoulderToElbow(length=140.3)) # one part, to print
+```
+
+The forks, trays and screw holes keep their size, so the same servos fit. A longer
+arm loads the servos more: this is not checked here.
+
+## Joints
+
+With all joints at zero the upper arm is upright, the forearm level and the gripper
+points down.
+
+| Joint | Moves | Follower, degrees | Leader, degrees |
+|---|---|---|---|
+| `pan` | Base | -180 to 180 | -180 to 180 |
+| `lift` | Shoulder, + forwards | -38 to 99 | -44 to 113 |
+| `elbow` | Elbow, + down | -105 to 42 | -101 to 55 |
+| `wrist` | Wrist, + back towards the base | -180 to 24 | -180 to 24 |
+| `roll` | Twist of the hand | -180 to 180 | -180 to 180 |
+| `gripper` | Gripper or trigger, + opens | -3 to 106 | -8 to 55 |
+
+The ranges are measured on this model, not published by the authors: each joint is
+turned with the others at zero until two parts touch (`scripts/ranges.py`). A full turn
+is where the count stops, not a stop on the arm. Cables are not modelled and stop an arm
+earlier. Several joints near their ends at once can still collide.
+
+The parts are fastened to the servos by their screw holes, through named anchors. The
+zero position of each joint is a choice of this model, not the one the LeRobot
+software uses.
+
+The tests look for clashes with every joint at both ends of its range and in six
+poses, on both arms.
+
+## Parts
+
+One class per printed part. Both arms share the two elbow parts.
+
+| Printed part | Class | Change it with |
+|---|---|---|
+| Elbow to wrist bracket (both arms) | `ElbowToWrist` | `height` |
+| Elbow to wrist extension (both arms) | `ElbowToWristExtension` | `length` |
+| Follower base | `FollowerBase` | – |
+| Follower shoulder rotation | `FollowerShoulderRotation` | – |
+| Follower shoulder to elbow | `FollowerShoulderToElbow` | `length` |
+| Follower gripper, static part | `FollowerGripperStatic` | `reach` |
+| Follower gripper, moving part | `FollowerGripperMoving` | `reach` |
+| Leader base | `LeaderBase` | – |
+| Leader platform | `LeaderPlatform` | `height` |
+| Leader shoulder to elbow | `LeaderShoulderToElbow` | `length` |
+| Leader gripper handle | `LeaderGripperHandle` | `grip` |
+| Leader gripper trigger | `LeaderGripperTrigger` | `length` |
+
+The parts follow commit `1a553e1fa7d5404b51bbd83b99b0f7eba54888e0` of the original.
+Nothing has been printed from this model yet.
+
+Where the model is simpler than the original:
+
+- The free-form curves of the links and fingers are drawn as arcs that meet smoothly.
+- The leader's handle runs from the shell to the round end in straight lines.
+
+Two optional blocks of the original, `HuggingFace_Block` and `LeRobot_Block`, carry
+logos and are not remade.
+
+## Bought parts
+
+| Part | Comes from |
+|---|---|
+| DYNAMIXEL servos, idler wheels, FPX330-S101 side frame | `cadbuildr-vendor-robotis` |
+| Waveshare servo board, one on each base | `cadbuildr-vendor-waveshare` |
+| Screws and nuts of the leader's platform, screws and spacers of the boards | `cadbuildr-stdlib` |
+
+`koch/dims.py` reads the horn circles, case sizes and case screws of the servos from the
+ROBOTIS library, so the printed parts and the servos share one set of numbers. The places
+of the connectors on the servo board are read from pictures, to about 0.5 mm. The
+length of its spacers, 8 mm, is chosen here.
+
+The screws that hold the servos, the cables, the voltage reducer, the power supplies and
+the clamps are not in the 3D model. [bom/bom.csv](bom/bom.csv) lists what to buy.
+
+## Credits and licence
+
+Koch v1.1 is designed by Jess Moss
+([jess-moss/koch-v1-1](https://github.com/jess-moss/koch-v1-1), Apache-2.0, copyright
+The Hugging Face team), from the Low-Cost Robot by Alexander Koch
+([low_cost_robot](https://github.com/AlexanderKoch-Koch/low_cost_robot), MIT). No
+original file is bundled. This remake is Apache-2.0; see [LICENSE](LICENSE) and
+[NOTICE](NOTICE).

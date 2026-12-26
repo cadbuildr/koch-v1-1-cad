@@ -1,0 +1,12 @@
+id,requirement,value,verification,status
+R01,Printed parts have the sizes of Koch v1.1,outer sizes of all 12 classes within 0.15 mm,test_builds_closed_and_sized,met
+R02,Every printed part is one closed solid,14 printed pieces from 12 classes,test_builds_closed_and_sized,met
+R03,Link length is one argument,longer links stay closed and grow by the added length,test_longer_links,met
+R04,Both sides of a screwed joint use the same hole pattern,servo and platform patterns shared in koch/dims.py,test_mating_holes_share_positions,met
+R05,Joint axes are where Koch v1.1 has them,shoulder height and shoulder to elbow to wrist within 0.05 mm,test_joint_axes_are_where_they_belong,met
+R06,Nothing clashes,six poses and both ends of every joint range on both arms,test_nothing_clashes,met
+R07,Nothing clashes with longer links,upper arms 40 mm longer and platform 20 mm higher in six poses,test_longer_arms_do_not_clash,met
+R08,Joints stop at their range,an angle past the range is refused,test_joints_stop_at_their_range,met
+R09,The bill of materials counts every bought part of the arms,"servos, idler wheels, side frame, servo boards, spacers, screws and nuts",test_bom_counts_the_bought_parts_of_the_arms,met
+R10,Bought parts are library parts,no servo or board or fastener is drawn in this project,test_bom_counts_the_bought_parts_of_the_arms,met
+R11,Arm holds 60 g at the gripper with longer links,not calculated,none,open

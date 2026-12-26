@@ -1,0 +1,21 @@
+Koch v1.1 robot arms (CADbuildr edition)
+Copyright 2026 CADbuildr
+
+This project is an independent remake, in parametric Python CAD, of the leader
+and follower arms of the "Low-Cost Robot Arm: Koch v1.1" by Jess Moss
+(https://github.com/jess-moss/koch-v1-1), at commit
+1a553e1fa7d5404b51bbd83b99b0f7eba54888e0. The original is licensed under the
+Apache License, Version 2.0; its licence file reads "Copyright 2024 The Hugging
+Face team. All rights reserved."
+
+Koch v1.1 is an improved version of the Low-Cost Robot by Alexander Koch
+(https://github.com/AlexanderKoch-Koch/low_cost_robot), MIT License,
+Copyright (c) 2024 Alexander Koch.
+
+This remake is not made, reviewed or endorsed by any of them.
+
+Changes: every printed part is drawn again as code from measured dimensions; the
+bought parts come from CADbuildr part libraries. No file of the original projects is
+bundled here.
+
+DYNAMIXEL is a trademark of ROBOTIS. Waveshare is a trademark of its owner.

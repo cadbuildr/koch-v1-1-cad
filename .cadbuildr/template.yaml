@@ -1,0 +1,12 @@
+# Hub page of the project: the hardware-project template.
+models:
+  follower: { title: Follower, file: views/follower.py, description: "The arm that does the work, all joints at zero" }
+  leader: { title: Leader, file: views/leader.py, description: "The arm that is moved by hand, on its platform" }
+  follower_reach: { title: Reaching out, file: views/follower_reach.py, description: "The follower over the table, gripper open" }
+  follower_long: { title: Longer arm, file: views/follower_long.py, description: "The follower with an upper arm 40 mm longer" }
+
+guidance: |
+  koch/assembly.py holds the two arms: one Pose sets the six joints, and the length of
+  each link is an argument. koch/dims.py takes the servo sizes and hole patterns from
+  cadbuildr-vendor-robotis and shares them with the printed parts. Servos, idler wheels,
+  the side frame, servo boards and fasteners are library parts.

@@ -1,0 +1,30 @@
+find_number,part_number,description,quantity,unit,make,material,notes
+1,KOCH-01,Elbow to wrist bracket,2,ea,make,PLA+,ElbowToWrist; one per arm
+2,KOCH-02,Elbow to wrist extension,2,ea,make,PLA+,ElbowToWristExtension; one per arm
+3,KOCH-03,Follower base,1,ea,make,PLA+,FollowerBase
+4,KOCH-04,Follower shoulder rotation,1,ea,make,PLA+,FollowerShoulderRotation
+5,KOCH-05,Follower shoulder to elbow,1,ea,make,PLA+,FollowerShoulderToElbow
+6,KOCH-06,"Follower gripper, static part",1,ea,make,PLA+,FollowerGripperStatic
+7,KOCH-07,"Follower gripper, moving part",1,ea,make,PLA+,FollowerGripperMoving
+8,KOCH-08,Leader base,1,ea,make,PLA+,LeaderBase
+9,KOCH-09,Leader platform,1,ea,make,PLA+,LeaderPlatform
+10,KOCH-10,Leader shoulder to elbow,1,ea,make,PLA+,LeaderShoulderToElbow
+11,KOCH-11,Leader gripper handle,1,ea,make,PLA+,LeaderGripperHandle
+12,KOCH-12,Leader gripper trigger,1,ea,make,PLA+,LeaderGripperTrigger
+13,XL430-W250-T,DYNAMIXEL XL430-W250-T servo,2,ea,buy,,follower; cadbuildr.vendors.robotis.DynamixelXServo; its screws are not counted here
+14,XL330-M288-T,DYNAMIXEL XL330-M288-T servo,4,ea,buy,,follower; cadbuildr.vendors.robotis.DynamixelXServo; its screws are not counted here
+15,XL330-M077-T,DYNAMIXEL XL330-M077-T servo,6,ea,buy,,leader; cadbuildr.vendors.robotis.DynamixelXServo; its screws are not counted here
+16,FPX330-H101,"XL330 frame and idler wheel, set of 4",2,set,buy,,one set per arm; three idler wheels of each are used: cadbuildr.vendors.robotis.IdlerWheel; the frames are not used
+17,FPX330-S101,XL330 side frame,1,ea,buy,,leader; cadbuildr.vendors.robotis.SideFrame; sold in a set of 4; Koch v1.1 also offers it as a print
+18,HN11-I101,XL430 idler wheel set,1,set,buy,,follower; cadbuildr.vendors.robotis.IdlerWheel
+19,BUS-SERVO-ADAPTER-A,Waveshare Serial Bus Servo Driver Board (Bus Servo Adapter A),2,ea,buy,,one per arm; cadbuildr.vendors.waveshare.BusServoAdapter
+20,,"Hex spacer M2.5x8, female to female",8,ea,buy,brass,servo board to base; cadbuildr.stdlib.fasteners.HexStandoff; the length is chosen here
+21,,Pan head screw M2.5x5,8,ea,buy,steel,servo board; cadbuildr.stdlib.fasteners.PanHeadScrew
+22,,Pan head screw M2x5,4,ea,buy,steel,leader platform to leader base; cadbuildr.stdlib.fasteners.PanHeadScrew
+23,,Hex nut M2,4,ea,buy,steel,leader platform; cadbuildr.stdlib.fasteners.HexNut
+24,,Voltage reducer 12 V to 5 V,1,ea,buy,,follower; not in the 3D model
+25,,5 V power supply,1,ea,buy,,leader; not in the 3D model
+26,,12 V power supply,1,ea,buy,,follower; not in the 3D model
+27,,Jumper wire set,2,set,buy,,one per arm; not in the 3D model
+28,,USB-C cable,2,ea,buy,,one per arm; not in the 3D model
+29,,Table clamp,2,ea,buy,,one per arm; not in the 3D model

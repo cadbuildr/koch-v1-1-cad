@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Koch v1.1 robot arms, as code</title>
+<meta name="description" content="The Koch v1.1 robot arms as parametric CAD code. Move the leader in 3D and watch the follower copy it, then make its upper arm longer.">
+<meta property="og:title" content="Koch v1.1 robot arms, as code">
+<meta property="og:description" content="The Koch v1.1 robot arms as parametric CAD code. Move the leader in 3D and watch the follower copy it, then make its upper arm longer.">
+<meta property="og:image" content="https://cadbuildr--koch-v1-1.cadbuildr.io/assets/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#b9c3dd">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/saira-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/landmark.css">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<a class="skip" href="#record">Skip the 3D tour</a>
+<div class="backdrop" aria-hidden="true"></div>
+<canvas id="stage" tabindex="0" role="img" aria-label="3D model of the two Koch v1.1 robot arms. Drag to turn it."></canvas>
+<div id="marks" aria-hidden="true"></div>
+<p class="wait" role="status">Loading the arms</p>
+<header class="bar"><a href="https://hub.cadbuildr.com/projects/cadbuildr/koch-v1-1">CADbuildr</a><a href="#explore">Move the arms</a></header>
+
+<main>
+<div class="story">
+  <section class="first" data-view='{"show":["f0","f0s","f1","f1s","f2","f2s","f3","f3s","f4","f4s","f5","f5s","f6","l0","l0s","l1s","l2","l2s","l3","l3s","l4","l4s","l5","l5s","l6"],"pose":"reach","az":30,"el":17,"at":[0,-3,11],"span":33,"wide":62,"ground":0.35,"sky":["#eceaf2","#b9c3dd"],"ink":["#17213a"]}'>
+    <div class="say">
+      <h1>Koch v1.1</h1>
+      <p>Two small robot arms you can print. You move one by hand and the other copies it. Here both are written as Python code. Scroll to see how they work. Drag to turn them.</p>
+    </div>
+  </section>
+  <section data-view='{"show":["f0","f0s","f1","f1s","f2","f2s","f3","f3s","f4","f4s","f5","f5s","f6","l0","l0s","l1s","l2","l2s","l3","l3s","l4","l4s","l5","l5s","l6"],"pose":"pick","az":-34,"el":20,"at":[0,-3,10],"span":32,"wide":60,"ground":0.35,"sky":["#f6e3d6","#e2ab8d"],"ink":["#33150a"]}'>
+    <div class="say">
+      <h2>One leads, one follows</h2>
+      <p>The blue arm is the leader: you hold its handle and squeeze the trigger. The white arm is the follower: it repeats every joint, and its gripper closes when you squeeze.</p>
+      <p>People use pairs like this to show a robot a task, for example with LeRobot.</p>
+      <dl class="facts"><div><dt>servos in each arm</dt><dd class="fig">6</dd></div><div><dt>larger ones, for the follower’s base and shoulder</dt><dd class="fig">2</dd></div></dl>
+    </div>
+  </section>
+  <section data-view='{"show":["f0","f0s","f1","f1s","f2","f2s","f3","f3s","f4","f4s","f5","f5s","f6"],"pose":"wave","az":-48,"el":16,"at":[-14,-1,13],"span":30,"wide":48,"ground":0.4,"sky":["#dfe9e6","#9fbdb6"],"ink":["#10261f"],"marks":[]}'>
+    <div class="say">
+      <h2>Six joints, the same on both</h2>
+      <p>Turn at the base, shoulder, elbow, wrist, a twist of the hand, and the gripper. In the code one pose is six angles, and it fits either arm.</p>
+      <p>The base and the twist go all the way round. The others stop where parts would touch: those limits are measured on the model, not published by the makers of the arm.</p>
+      <dl class="facts"><div><dt>the shoulder, from back to front</dt><dd class="fig">137°</dd></div><div><dt>the elbow</dt><dd class="fig">147°</dd></div></dl>
+    </div>
+  </section>
+  <section data-view='{"show":["f0","f0s","f1","f1s","f2","f2s","f3","f3s","f4","f4s","f5","f5s","f6","l0","l0s","l1s","l2","l2s","l3","l3s","l4","l4s","l5","l5s","l6"],"pose":"home","apart":1,"az":38,"el":14,"at":[0,-6,17],"span":50,"wide":78,"ground":0.15,"sky":["#efeadb","#d3c48f"],"ink":["#2a230b"]}'>
+    <div class="say">
+      <h2>Fourteen printed parts</h2>
+      <p>Seven for each arm. The rest is bought: servos, idler wheels, a side frame, screws and a small board on each base that talks to the servos. The two parts next to the wrist are the same on both arms.</p>
+      <dl class="facts"><div><dt>printed</dt><dd class="fig">14 parts</dd></div><div><dt>servos</dt><dd class="fig">12</dd></div></dl>
+    </div>
+  </section>
+  <section data-view='{"show":["f0","f0s","f1","f1s","f3","f3s","f4","f4s","f5","f5s","f6","f2x","f2xs","l0","l0s","l1s","l2","l2s","l3","l3s","l4","l4s","l5","l5s","l6"],"pose":"reach","az":28,"el":15,"at":[0,-4,12],"span":36,"wide":64,"ground":0.35,"sky":["#e2e6f6","#96a9dc"],"ink":["#10193a"]}'>
+    <div class="say">
+      <h2>A longer arm is one number</h2>
+      <p>This follower has an upper arm 40 mm longer. The forks, the servo tray and the screw holes keep their size, so the same servos still fit.</p>
+      <p>A longer arm asks more of the servos. How much it can lift is not worked out here.</p>
+      <dl class="facts"><div><dt>standard, between shoulder and elbow screws</dt><dd class="fig">100 mm</dd></div><div><dt>here</dt><dd class="fig">140 mm</dd></div></dl>
+    </div>
+  </section>
+  <section id="explore" class="play" data-view='{"free":true,"show":["f0","f0s","f1","f1s","f2","f2s","f3","f3s","f4","f4s","f5","f5s","f6","l0","l0s","l1s","l2","l2s","l3","l3s","l4","l4s","l5","l5s","l6"],"pose":"reach","az":30,"el":17,"at":[0,-4,11],"beside":[-11,-10.5,11],"span":36,"wide":60,"besideSpan":57,"ground":0.35,"sky":["#eceaf2","#b9c3dd"],"ink":["#17213a"]}'>
+    <div class="sheet">
+      <h2>Move the leader</h2>
+      <p class="hint">The follower copies it. Drag beside the arms to turn them.</p>
+      <div class="joints">
+        <div class="slide"><div><label for="j-pan">Base</label><span>0°</span></div><input id="j-pan" data-joint="pan" type="range" min="-180" max="180" value="0"></div>
+        <div class="slide"><div><label for="j-lift">Shoulder</label><span>0°</span></div><input id="j-lift" data-joint="lift" type="range" min="-38" max="99" value="0"></div>
+        <div class="slide"><div><label for="j-elbow">Elbow</label><span>0°</span></div><input id="j-elbow" data-joint="elbow" type="range" min="-101" max="42" value="0"></div>
+        <div class="slide"><div><label for="j-wrist">Wrist</label><span>0°</span></div><input id="j-wrist" data-joint="wrist" type="range" min="-180" max="24" value="0"></div>
+        <div class="slide"><div><label for="j-roll">Twist</label><span>0°</span></div><input id="j-roll" data-joint="roll" type="range" min="-180" max="180" value="0"></div>
+        <div class="slide"><div><label for="j-gripper">Gripper</label><span>0°</span></div><input id="j-gripper" data-joint="gripper" type="range" min="-3" max="55" value="0"></div>
+      </div>
+      <div class="poses" role="group" aria-label="Poses"><button data-pose="reach">Reach</button><button data-pose="pick">Pick</button><button data-pose="tucked">Tuck</button><button data-pose="wave">Wave</button></div>
+      <div class="links" role="group" aria-label="Upper arm of the follower"><button data-long="0" aria-pressed="true">Standard arm</button><button data-long="1" aria-pressed="false">40 mm longer</button></div>
+      <p class="where" id="where" role="status"></p>
+      <div hidden><input type="checkbox" data-layer="f2x"><input type="checkbox" data-layer="f2xs"></div>
+    </div>
+  </section>
+</div>
+
+<div class="paper" id="record">
+  <section class="wrap two">
+    <div><h2>What to print</h2>
+      <p class="lead">Seven parts for each arm. The original project prints them in PLA+.</p>
+      <h3 style="margin-top:2.4rem">What is simpler here</h3>
+      <ul class="list"><li>The free-form curves of the arms and fingers are drawn as arcs that meet smoothly.</li><li>The handle runs from its shell to the round end in straight lines.</li><li>Two optional blocks with logos are left out.</li></ul></div>
+    <div class="scroll" style="margin-top:0" tabindex="0" role="region" aria-label="Printed parts"><table>
+      <thead><tr><th>Printed part</th><th class="n">Follower</th><th class="n">Leader</th></tr></thead>
+      <tbody>
+        <tr><th>Base</th><td class="n">1</td><td class="n">1</td></tr>
+        <tr><th>Turning shoulder</th><td class="n">1</td><td class="n">–</td></tr>
+        <tr><th>Platform</th><td class="n">–</td><td class="n">1</td></tr>
+        <tr><th>Upper arm</th><td class="n">1</td><td class="n">1</td></tr>
+        <tr><th>Elbow to wrist extension</th><td class="n">1</td><td class="n">1</td></tr>
+        <tr><th>Elbow to wrist bracket</th><td class="n">1</td><td class="n">1</td></tr>
+        <tr><th>Fixed finger</th><td class="n">1</td><td class="n">–</td></tr>
+        <tr><th>Moving finger</th><td class="n">1</td><td class="n">–</td></tr>
+        <tr><th>Handle</th><td class="n">–</td><td class="n">1</td></tr>
+        <tr><th>Trigger</th><td class="n">–</td><td class="n">1</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="wrap two">
+    <div><h2>What to buy</h2>
+      <p class="lead">The <a href="https://github.com/jess-moss/koch-v1-1">original project</a> has the shops, the assembly video and the software. Follow it to build a pair.</p>
+      <h3 style="margin-top:2.4rem">What is approximate</h3>
+      <ul class="list"><li>The connectors of the servo board are placed from pictures, to about 0.5 mm.</li><li>The screws that hold the servos, the cables, the voltage reducer, the power supplies and the clamps are not in the 3D model.</li><li>Each joint is limited on its own. With several sliders at their ends, parts on this page can pass through each other.</li><li>Nothing has been printed from this model yet, and the longer arm has not been tested.</li></ul></div>
+    <div class="scroll" style="margin-top:0" tabindex="0" role="region" aria-label="Parts to buy"><table>
+      <thead><tr><th>Part</th><th class="n">Follower</th><th class="n">Leader</th></tr></thead>
+      <tbody>
+        <tr><th>DYNAMIXEL XL430-W250-T servo</th><td class="n">2</td><td class="n">–</td></tr>
+        <tr><th>DYNAMIXEL XL330-M288-T servo</th><td class="n">4</td><td class="n">–</td></tr>
+        <tr><th>DYNAMIXEL XL330-M077-T servo</th><td class="n">–</td><td class="n">6</td></tr>
+        <tr><th>FPX330-H101 frame and idler set</th><td class="n">1</td><td class="n">1</td></tr>
+        <tr><th>FPX330-S101 side frame</th><td class="n">–</td><td class="n">1</td></tr>
+        <tr><th>HN11-I101 idler set</th><td class="n">1</td><td class="n">–</td></tr>
+        <tr><th>Waveshare serial bus servo board</th><td class="n">1</td><td class="n">1</td></tr>
+        <tr><th>Hex spacer M2.5x8 and screws M2.5x5, for the board</th><td class="n">4 + 4</td><td class="n">4 + 4</td></tr>
+        <tr><th>Screw M2x5 and nut M2, for the platform</th><td class="n">–</td><td class="n">4 + 4</td></tr>
+        <tr><th>Voltage reducer, 12 V to 5 V</th><td class="n">1</td><td class="n">–</td></tr>
+        <tr><th>Power supply</th><td class="n">12 V</td><td class="n">5 V</td></tr>
+        <tr><th>USB-C cable</th><td class="n">1</td><td class="n">1</td></tr>
+        <tr><th>Table clamp</th><td class="n">1</td><td class="n">1</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="wrap two">
+    <div><h2>It is all code</h2>
+      <p class="lead">Six angles make a pose. The lengths of the upper arm and the forearm are arguments, and so is the height of the leader’s platform.</p></div>
+    <div>
+<pre style="margin-top:0" tabindex="0"><code><b>from</b> cadbuildr.foundation <b>import</b> show
+<b>from</b> koch <b>import</b> FollowerArm, LeaderArm, Pose
+
+reach = Pose(lift=45, elbow=-35, wrist=-65, gripper=30)
+show(FollowerArm(reach))
+show(LeaderArm(reach))      <i># the same pose fits both</i>
+
+<i># an upper arm 40 mm longer, a higher platform</i>
+show(FollowerArm(reach, upper=140.3))
+show(LeaderArm(height=70))</code></pre></div>
+  </section>
+
+  <div class="end"><section class="wrap">
+    <h2>Designed by Jess Moss, after Alexander Koch</h2>
+    <p class="lead">Koch v1.1 is the work of Jess Moss, who shares <a href="https://github.com/jess-moss/koch-v1-1">the original files</a> under the Apache 2.0 licence. It builds on the <a href="https://github.com/AlexanderKoch-Koch/low_cost_robot">Low-Cost Robot</a> by Alexander Koch, under the MIT licence. This is an independent remake, under Apache 2.0.</p>
+    <div class="btns"><a class="btn main" href="https://hub.cadbuildr.com/projects/cadbuildr/koch-v1-1">Open on CADbuildr Hub</a><a class="btn" href="https://github.com/cadbuildr/koch-v1-1-cad">Code on GitHub</a><a class="btn" href="#explore">Back to the arms</a></div>
+    <footer class="foot"><span>Built with CADbuildr. Not made or endorsed by the authors of the arms, Hugging Face or ROBOTIS.</span><a href="https://cadbuildr.com">cadbuildr.com</a></footer>
+  </section></div>
+</div>
+</main>
+
+<script id="arms" type="application/json">{"chain":{"f":[{"joint":"pan","axis":[0.0,0.0,1.0],"at":[0.0,12.0,0.0]},{"joint":"lift","axis":[-1.0,0.0,0.0],"at":[0.0,12.0,56.3]},{"joint":"elbow","axis":[-1.0,0.0,0.0],"at":[0.0,26.8,164.6]},{"joint":"wrist","axis":[-1.0,0.0,0.0],"at":[0.0,127.276,167.3]},{"joint":"roll","axis":[0.0,0.0,-1.0],"at":[-1.1,127.276,0.0]},{"joint":"gripper","axis":[0.0,1.0,0.0],"at":[-8.6,0.0,109.15]}],"l":[{"joint":"pan","axis":[0.0,0.0,1.0],"at":[34.0,0.0,0.0]},{"joint":"lift","axis":[0.0,1.0,0.0],"at":[49.0,0.0,93.0]},{"joint":"elbow","axis":[0.0,1.0,0.0],"at":[70.0,0.0,193.5]},{"joint":"wrist","axis":[0.0,1.0,0.0],"at":[170.476,0.0,196.2]},{"joint":"roll","axis":[0.0,0.0,-1.0],"at":[170.476,1.1,0.0]},{"joint":"gripper","axis":[0.0,1.0,0.0],"at":[171.476,0.0,137.9]}],"fx":[{"joint":"pan","axis":[0.0,0.0,1.0],"at":[0.0,12.0,0.0]},{"joint":"lift","axis":[-1.0,0.0,0.0],"at":[0.0,12.0,56.3]},{"joint":"elbow","axis":[-1.0,0.0,0.0],"at":[0.0,26.8,204.6]},{"joint":"wrist","axis":[-1.0,0.0,0.0],"at":[0.0,127.276,207.3]},{"joint":"roll","axis":[0.0,0.0,-1.0],"at":[-1.1,127.276,0.0]},{"joint":"gripper","axis":[0.0,1.0,0.0],"at":[-8.6,0.0,149.15]}]},"tip":[7.64,127.276,55.93],"joints":["pan","lift","elbow","wrist","roll","gripper"],"poses":{"home":[0,0,0,0,0,0],"reach":[0,45,-35,-65,0,30],"pick":[-35,30,-15,-15,0,12],"tucked":[0,-35,30,0,0,0],"wave":[25,-10,-35,-50,0,40]}}</script>
+<script id="model" type="application/json">{"layers":{"f0":{"src":"assets/models/f0.glb"},"f0s":{"src":"assets/models/f0s.glb"},"f1":{"src":"assets/models/f1.glb"},"f1s":{"src":"assets/models/f1s.glb"},"f2":{"src":"assets/models/f2.glb"},"f2s":{"src":"assets/models/f2s.glb"},"f3":{"src":"assets/models/f3.glb"},"f3s":{"src":"assets/models/f3s.glb"},"f4":{"src":"assets/models/f4.glb"},"f4s":{"src":"assets/models/f4s.glb"},"f5":{"src":"assets/models/f5.glb"},"f5s":{"src":"assets/models/f5s.glb"},"f6":{"src":"assets/models/f6.glb"},"l0":{"src":"assets/models/l0.glb"},"l0s":{"src":"assets/models/l0s.glb"},"l1s":{"src":"assets/models/l1s.glb"},"l2":{"src":"assets/models/l2.glb"},"l2s":{"src":"assets/models/l2s.glb"},"l3":{"src":"assets/models/l3.glb"},"l3s":{"src":"assets/models/l3s.glb"},"l4":{"src":"assets/models/l4.glb"},"l4s":{"src":"assets/models/l4s.glb"},"l5":{"src":"assets/models/l5.glb"},"l5s":{"src":"assets/models/l5s.glb"},"l6":{"src":"assets/models/l6.glb"},"f2x":{"src":"assets/models/f2x.glb"},"f2xs":{"src":"assets/models/f2xs.glb"}},"materials":{"#e8e4da":{"color":"#f1ede2","roughness":0.7},"#3d6fb4":{"color":"#2f62b5","roughness":0.6},"#22252a":{"color":"#2b2e34","roughness":0.5},"#9ea4ab":{"roughness":0.4,"metalness":0.4},"#808080":{"roughness":0.4,"metalness":0.4},"#b5a642":{"roughness":0.4,"metalness":0.4},"#b8bcc2":{"roughness":0.4,"metalness":0.4},"#1d2024":{"color":"#23303a","roughness":0.45}},"ground":{"z":-0.05,"r":48,"color":"#17213a"},"mid":[0,0,12],"reach":60,"shadowReach":46,"sun":[-40,48],"exposure":1.05,"fov":26}</script>
+<script type="module" src="assets/landmark.js"></script>
+<script type="module" src="assets/arms.js"></script>
+</body>
+</html>
