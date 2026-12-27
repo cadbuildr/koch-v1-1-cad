@@ -34,9 +34,12 @@ find_number,part_number,description,quantity,unit,make,material,notes
 33,BHS M2.6x8 TAP,ROBOTIS tapping screw BHS M2.6x8,10,ea,buy,steel,holds the horn of an XL330; mounted when it is delivered; cadbuildr.vendors.robotis.ServoScrew
 34,FHS M2.6x8 TAP,ROBOTIS tapping screw FHS M2.6x8,2,ea,buy,steel,holds the horn of an XL430; mounted when it is delivered; cadbuildr.vendors.robotis.ServoScrew
 35,FHS M2.5x10,ROBOTIS screw FHS M2.5x10,10,ea,buy,steel,"case of an XL430; mounted when it is delivered; two of them also hold the front of the follower shoulder rotation; the other six come out for the longer screws; cadbuildr.vendors.robotis.ServoScrew"
-36,,Voltage reducer 12 V to 5 V,1,ea,buy,,follower; not in the 3D model
-37,,5 V power supply,1,ea,buy,,leader; not in the 3D model
-38,,12 V power supply,1,ea,buy,,follower; not in the 3D model
-39,,Jumper wire set,2,set,buy,,one per arm; not in the 3D model
-40,,USB-C cable,2,ea,buy,,one per arm; not in the 3D model
-41,,Table clamp,2,ea,buy,,one per arm; not in the 3D model
+36,EP-JY-DC5,Voltage reducer 12 V to 5 V,1,ea,buy,,follower; board 63 x 27 mm; cadbuildr.electronics.StepDownModule
+37,,5 V power supply,1,ea,buy,,"leader; plug 5.5 x 2.1 mm; the plug and the end of its lead are in the 3D model"
+38,,12 V power supply,1,ea,buy,,"follower; plug 5.5 x 2.1 mm; the plug and the end of its lead are in the 3D model"
+39,ROBOT-CABLE-X3P-180MM,"ROBOTIS Robot Cable-X3P, 180 mm",12,ea,buy,,"3 wires 21 AWG, a JST EHR-03 plug at each end; one comes with each servo; cadbuildr.vendors.robotis.cables"
+40,JUMPER-MM-3C-200MM,"Jumper wires, 3-wire ribbon, 200 mm, pins at both ends",2,ea,buy,,"board to the first servo cable, one per arm; torn from a jumper wire set"
+41,JUMPER-MM-2C-200MM,"Jumper wires, 2-wire ribbon, 200 mm, pins at both ends",2,ea,buy,,"follower, power into and out of the voltage reducer; torn from a jumper wire set"
+42,JUMPER-MM-1C-200MM,"Jumper wire, 200 mm, pins at both ends",1,ea,buy,,"follower, data from the board to the 5 V servos; torn from a jumper wire set"
+43,,USB-C cable,2,ea,buy,,one per arm; the plug and the end of the cable are in the 3D model
+44,,Table clamp,2,ea,buy,,one per arm; not in the 3D model

@@ -38,26 +38,27 @@ def ends(limits):
 CASES = [(arm, name, pose) for arm, (_, limits) in ARMS.items() for name, pose in {**POSES, **ends(limits)}.items()]
 
 
-BOARD = "servo_board"
+ELECTRONICS = {"servo_board", "voltage_reducer"}
+BOARD = "electronics"
 
 
 @lru_cache(maxsize=8)
 def bodies(arm, pose, **size):
-    """Every body of an arm by the name of its part; the servo board is made of many."""
-    made = ARMS[arm][0](pose, **size)
+    """Every body of an arm by the name of its part; the electronics are made of many."""
+    made = ARMS[arm][0](pose, cables=False, **size)
     names, found = {c.name.value for c in made.components}, {}
     for i, d in enumerate(castiron.compile_meshes(made)):
-        name = d["name"] if d["name"] in names - {BOARD} else f"{BOARD} {i}"
+        name = d["name"] if d["name"] in names - ELECTRONICS else f"{BOARD} {i}"
         assert name not in found
         found[name] = (np.reshape(d["vertices"], (-1, 3)), np.reshape(d["triangles"], (-1, 3)))
-    assert {n.split()[0] for n in found} == names
+    assert {n.split()[0] for n in found} == names - ELECTRONICS | {BOARD}
     return found
 
 
 @lru_cache(maxsize=2)
 def threads(arm):
     """Every screw with what it turns into, at rest: name -> (part, reach, hole, d)."""
-    made = ARMS[arm][0]()
+    made = ARMS[arm][0](cables=False)
     frames = component_frames(made)
 
     def world(component, name):
@@ -191,9 +192,18 @@ def test_the_joints_are_sound(arm):
 @pytest.mark.parametrize("arm", ARMS)
 @pytest.mark.parametrize("joint", ("lift", "elbow", "wrist", "roll", "gripper"))
 def test_screws_and_horn_turn_with_the_part(arm, joint):
-    """Each keeps its distance to the part it holds when the joint turns."""
+    """Each keeps its place on the part it holds when the joint turns."""
     part = {"lift": "upper_arm", "elbow": "forearm", "wrist": "wrist_bracket", "roll": {"follower": "fixed_finger", "leader": "handle"}[arm], "gripper": {"follower": "moving_finger", "leader": "trigger"}[arm]}[joint]
-    rest, turned = bodies(arm, HOME), bodies(arm, Pose(**{joint: 20.0}))
-    for name in (f"{part}_horn_screw_1", f"{joint}_servo_horn"):
-        spans = [np.linalg.norm(b[part][0][:50, None] - b[name][0][None, :50], axis=2) for b in (rest, turned)]
-        assert np.abs(spans[0] - spans[1]).max() < 1e-3
+    places = []
+    for pose in (HOME, Pose(**{joint: 20.0})):
+        made = ARMS[arm][0](pose, cables=False)
+        frames, by_name = component_frames(made), {c.name.value: c for c in made.components}
+
+        def points(name):
+            t, q = tf_relative_to_frame(by_name[name].frame, frames)
+            return np.array([np.add(t, quaternion_rotate_vector(list(q), p)) for p in ([0.0, 0.0, 0.0], [50.0, 0.0, 0.0], [0.0, 50.0, 0.0])], dtype=float)
+
+        places.append({n: points(n) for n in (part, f"{part}_horn_screw_1", f"{joint}_servo_horn", f"{joint}_servo")})
+    for name in (f"{part}_horn_screw_1", f"{joint}_servo_horn", f"{joint}_servo"):
+        spans = [np.linalg.norm(p[part][:, None] - p[name][None], axis=2) for p in places]
+        assert (np.abs(spans[0] - spans[1]).max() < 1e-6) == (name != f"{joint}_servo")

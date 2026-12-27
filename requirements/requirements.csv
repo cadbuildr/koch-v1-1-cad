@@ -12,4 +12,8 @@ R10,Bought parts are library parts,no servo or board or fastener is drawn in thi
 R11,Every screw hole of the printed parts has its screw,both arms,test_every_hole_of_the_printed_parts_has_its_screw,met
 R12,Every screw reaches its thread and does not bottom out,at least one diameter of thread,test_every_screw_turns_into_one_thread,met
 R13,"Horns, idler wheels and their screws turn with the part they hold",five joints on both arms,test_screws_and_horn_turn_with_the_part,met
-R14,Arm holds 60 g at the gripper with longer links,not calculated,none,open
+R14,Every cable is plugged in at both ends,all six servos of each arm are on the bus,test_every_plug_fits_its_socket,met
+R15,Cables have the length they are sold in,180 mm robot cables and 200 mm jumper wires in five poses,test_a_cable_keeps_its_length,met
+R16,No cable goes through a part,both arms at zero; the wires rest on the edge of the tray at the follower's shoulder plug,test_no_cable_goes_through_a_part,met
+R17,The bill of materials counts every cable,robot cables and jumper wires and leads,test_bom_counts_the_cables,met
+R18,Arm holds 60 g at the gripper with longer links,not calculated,none,open

@@ -2,7 +2,8 @@
 
 Parts and screws are fastened by the interfaces on their anchors, and the six servo horns
 are the only joints, so ``FollowerArm(Pose(lift=30))`` moves the arm the way the real one
-moves. A horn and an idler wheel turn with the part that is screwed to them. The leader and
+moves. The cables hang between their plugs in every pose; ``cables=False`` leaves them out.
+A horn and an idler wheel turn with the part that is screwed to them. The leader and
 the follower turn about the same axes in the same order: one pose fits both.
 """
 
@@ -11,11 +12,13 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, fields, replace
 
+from cadbuildr.electronics import StepDownModule
 from cadbuildr.foundation import Assembly, BoolParameter, RigidJoint
 from cadbuildr.stdlib.fasteners import HexNut, HexStandoff, PanHeadScrew
 from cadbuildr.vendors.robotis import DynamixelXServo, IdlerCap, IdlerWheel, ServoHorn, ServoScrew, SideFrame
 from cadbuildr.vendors.waveshare import BusServoAdapter
 
+from . import cables as wiring
 from .bases import FollowerBase, FollowerShoulderRotation, LeaderBase, LeaderPlatform
 from .dims import CASE_SCREW, SUNK_HORN_SCREW
 from .grippers import FollowerGripperMoving, FollowerGripperStatic, LeaderGripperHandle, LeaderGripperTrigger
@@ -41,7 +44,8 @@ JOINTS = tuple(f.name for f in fields(Pose))
 
 #: Range of each joint in degrees, with the other joints at zero: how far it turns before two
 #: parts touch, rounded inwards. ``scripts/ranges.py`` measures it. A full turn is where the
-#: count stops, not a stop on the arm. Cables are not modelled, and they stop an arm earlier.
+#: count stops, not a stop on the arm. It is measured without the cables, which
+#: can stop an arm earlier.
 FOLLOWER_LIMITS = {
     "pan": (-180, 180),
     "lift": (-38, 99),
@@ -62,7 +66,13 @@ LEADER_LIMITS = {
 
 class _Arm(Assembly):
     LIMITS: dict = {}
+    CABLES: tuple = ()
     SPACER = 8  # length of the board's spacers
+
+    def _wire(self, name):
+        """Every cable, hanging as it does in this pose."""
+        self.cable_routes = wiring.routes(self, self.CABLES)
+        self.harness = wiring.harness(self, self.CABLES, name)
 
     def _fasten(self, name, part, by, on, **joint):
         """Connect the interface ``by`` of the new ``part`` to the placed interface ``on``."""
@@ -136,14 +146,18 @@ class FollowerArm(_Arm):
     """The arm that does the work. ``upper`` and ``forearm`` are the lengths of its links."""
 
     LIMITS = FOLLOWER_LIMITS
+    CABLES = wiring.FOLLOWER_CABLES
 
-    def __init__(self, pose: Pose = Pose(), upper: float = 100.3, forearm: float = 77.976):
+    def __init__(self, pose: Pose = Pose(), upper: float = 100.3, forearm: float = 77.976, cables: bool = True):
         self.pose = pose
         small, large = "XL330-M288-T", "XL430-W250-T"
         base = self.base = FollowerBase()
         base.name.value = "base"
         self.ground(base)
         self._board(base)
+        reducer = StepDownModule("EP-JY-DC5")
+        reducer.name.value = "voltage_reducer"
+        self.add_joint(RigidJoint(base.anchor("converter"), reducer.anchor("bottom"), flip=BoolParameter(value=True)))
         pan = self._servo("pan_servo", base, "case_rear", large)
         shoulder = self._turn("pan", "shoulder", FollowerShoulderRotation(), pan)
         lift = self._servo("lift_servo", shoulder, "case_left", large, idler="HN11-I101")
@@ -153,14 +167,19 @@ class FollowerArm(_Arm):
         finger = self._turn("roll", "fixed_finger", FollowerGripperStatic(), roll)
         grip = self._servo("gripper_servo", finger, "case_end", small, idler="X330-IDLER")
         self._turn("gripper", "moving_finger", FollowerGripperMoving(), grip, idler="X330-IDLER")
+        if cables:
+            self._wire("FOLLOWER CABLES")
 
 
 class LeaderArm(_Arm):
     """The arm that is moved by hand. It stands on a platform of the given ``height``."""
 
     LIMITS = LEADER_LIMITS
+    CABLES = wiring.LEADER_CABLES
 
-    def __init__(self, pose: Pose = Pose(), upper: float = 92.5, forearm: float = 77.976, height: float = 50.0):
+    def __init__(
+        self, pose: Pose = Pose(), upper: float = 92.5, forearm: float = 77.976, height: float = 50.0, cables: bool = True
+    ):
         self.pose = pose
         small = "XL330-M077-T"
         platform = self.platform = LeaderPlatform(height)
@@ -180,6 +199,8 @@ class LeaderArm(_Arm):
         handle = self._turn("roll", "handle", LeaderGripperHandle(), roll)
         grip = self._servo("gripper_servo", handle, "case_end", small)
         self._turn("gripper", "trigger", LeaderGripperTrigger(), grip)
+        if cables:
+            self._wire("LEADER CABLES")
 
 
 __all__ = ["FOLLOWER_LIMITS", "JOINTS", "LEADER_LIMITS", "FollowerArm", "LeaderArm", "Pose"]

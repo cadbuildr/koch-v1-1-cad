@@ -36,6 +36,7 @@ show(LeaderArm(reach))                      # the same pose fits both arms
 show(FollowerArm(reach, upper=140.3))       # an upper arm 40 mm longer
 show(LeaderArm(height=70))                  # a higher platform
 show(FollowerShoulderToElbow(length=140.3)) # one part, to print
+show(FollowerArm(reach, cables=False))      # without the cables
 ```
 
 The forks, trays and screw holes keep their size, so the same servos fit. A longer
@@ -57,17 +58,44 @@ points down.
 
 The ranges are measured on this model, not published by the authors: each joint is
 turned with the others at zero until two parts touch (`scripts/ranges.py`). A full turn
-is where the count stops, not a stop on the arm. Cables are not modelled and stop an arm
-earlier. Several joints near their ends at once can still collide.
+is where the count stops, not a stop on the arm. The ranges are measured without the cables,
+see [Cables](#cables). Several joints near their ends at once can still collide.
 
 Every screw is in the model. The parts carry a typed interface at each horn, servo and
 screw hole, and the arms are put together by connecting those. The horns and idler wheels
-turn with the part that is screwed to them. The zero position of each joint is a choice of this model, not the one the LeRobot
-software uses.
+turn with the part that is screwed to them. The zero position of each joint is a choice of
+this model, not the one the LeRobot software uses.
 
 The tests look for clashes with every joint at both ends of its range and in six
 poses, on both arms. They also check that each screw reaches its thread and stops before
 the end of it.
+
+## Cables
+
+The cables are part of each arm. Each one has the length it is sold in, is plugged in at both
+ends and hangs in a loop that takes up what a joint gives or needs, in every pose. The wiring
+is the one in the original's diagram; the routes are chosen here (`koch/cables.py`).
+
+| Cable | Follower | Leader |
+|---|---|---|
+| ROBOTIS Robot Cable-X3P, 180 mm, from servo to servo | 6 | 6 |
+| Jumper wires, 200 mm, from the servo board to the first robot cable | 3 wires | 3 wires |
+| Jumper wires, 200 mm, to and from the voltage reducer | 2 + 2 wires, 1 for data | – |
+| Power supply, plug and end of its lead | 12 V | 5 V |
+| USB-C, plug and end of the cable | 1 | 1 |
+
+On the follower the two large servos run on 12 V. The reducer on the base makes 5 V for the
+four small ones.
+
+- The follower's base turns from -100 to 140 degrees before the wires of the reducer are too
+  short, with the other joints at zero. On the leader every cable reaches over the whole range
+  of each joint. A pose that a cable does not reach gives a warning.
+- In poses far from zero a loop can lie against a part or on the table.
+- Behind some plugs there are only 3 to 4 mm. The wires turn sharply there: under the follower's
+  base, at both wrists and at the leader's shoulder.
+- At the plug of the follower's shoulder servo the wires rest on the edge of its tray. The cable
+  is drawn round there and cuts into the edge by about a millimetre.
+- The place of the connectors on the voltage reducer is estimated.
 
 ## Parts
 
@@ -105,6 +133,8 @@ logos and are not remade.
 |---|---|
 | DYNAMIXEL servos, idler wheels, FPX330-S101 side frame, the screws ROBOTIS packs with them | `cadbuildr-vendor-robotis` |
 | Waveshare servo board, one on each base | `cadbuildr-vendor-waveshare` |
+| Robot cables | `cadbuildr-vendor-robotis` |
+| Voltage reducer, jumper wires, power and USB leads | `cadbuildr-electronics` |
 | Screws and nuts of the leader's platform, screws and spacers of the boards, the longer screws of the follower's two large servos | `cadbuildr-stdlib` |
 
 `koch/dims.py` reads the horn circles, case sizes and case screws of the servos from the
@@ -125,8 +155,8 @@ screws and nuts of the leader's platform, so these sizes are chosen here:
 The two M2.5 kinds replace the short screws of the XL430's own case. The spacers of the
 servo boards are pressed into their pockets.
 
-The cables, the voltage reducer, the power supplies and the clamps are not in the 3D
-model. [bom/bom.csv](bom/bom.csv) lists what to buy.
+The power supplies themselves and the clamps are not in the 3D model. The voltage reducer
+stands on its soldered pins in the four corners on the follower's base that are made for it. [bom/bom.csv](bom/bom.csv) lists what to buy.
 
 ## Credits and licence
 

@@ -103,7 +103,7 @@ def test_bom_names_every_class():
 
 def test_bom_counts_the_bought_parts_of_the_arms():
     placed = Counter()
-    for arm in (koch.FollowerArm(), koch.LeaderArm()):
+    for arm in (koch.FollowerArm(cables=False), koch.LeaderArm(cables=False)):
         for c in arm.components:
             part = c._source_component
             if isinstance(part, (Printed, ServoHorn, IdlerCap)):
@@ -118,6 +118,7 @@ def test_bom_counts_the_bought_parts_of_the_arms():
     for number in ("XL430-W250-T", "XL330-M288-T", "XL330-M077-T", "FPX330-S101", "HN11-I101", *SCREWS):
         assert placed.pop(number, 0) == numbers.get(number, 0), number
     assert placed.pop("X330-IDLER") == 6 <= 4 * numbers["FPX330-H101"]
+    assert placed.pop("StepDownModule") == numbers["EP-JY-DC5"]
     assert placed.pop("BusServoAdapter") == numbers["BUS-SERVO-ADAPTER-A"]
     assert placed.pop("HexNut") == listed["Hex nut M2"]
     assert placed.pop("HexStandoff") == listed["Hex spacer M2.5x8, female to female"]

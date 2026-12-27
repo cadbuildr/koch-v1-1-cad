@@ -23,7 +23,7 @@ FIRST = {
 }
 
 
-BOARD = "servo_board"  # made of many bodies, joined here into one
+BOARD, REDUCER = "servo_board", "voltage_reducer"  # made of many bodies, joined here into one
 
 
 def solids(arm):
@@ -86,8 +86,8 @@ def axis_of(kind, joint):
 def main(kind):
     t0 = time.time()
     arm = {"follower": koch.FollowerArm, "leader": koch.LeaderArm}[kind]
-    at0 = solids(arm())
-    names = [c.name.value for c in arm().components]  # base first
+    at0 = solids(arm(cables=False))
+    names = [c.name.value for c in arm(cables=False).components if c.name.value != REDUCER]  # base first
     # a screw belongs in the threads and holes around it: only what is new counts below
     print(kind, len(names), "parts", round(time.time() - t0, 1), "s")
     base = {}

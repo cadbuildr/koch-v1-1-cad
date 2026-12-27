@@ -83,7 +83,8 @@ class FollowerBase(_Base):
             self.takes_screw("servo", TOP, (x, y), WALL, (self.SCREW_HEAD - self.FLAT_HEAD) / 2, "M2.5")
         self.anchor("servo", (0, 0, WALL), x_axis=neg(Y), interface=servo.case_seat("case_rear"))
         self.anchor("table", (0, 0, 0), neg(Z))
-        self.anchor("converter", ((cx0 + cx1) / 2, (cy0 + cy1) / 2, WALL))
+        # the converter stands on its soldered pins, 1.9 mm under its board
+        self.anchor("converter", ((cx0 + cx1) / 2, (cy0 + cy1) / 2, WALL + 2.0))
 
     def _converter_corners(self, x0, x1, y0, y1, leg=5.0, wall=2.0, top=8.0):
         for x, i in ((x0, 1), (x1, -1)):
