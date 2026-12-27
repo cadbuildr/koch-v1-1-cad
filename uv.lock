@@ -23,14 +23,14 @@ wheels = [
 
 [[package]]
 name = "cadbuildr-electronics"
-version = "0.7.1"
+version = "0.7.2"
 source = { registry = "https://hub.cadbuildr.com/pypi/cadbuildr/simple" }
 dependencies = [
     { name = "cadbuildr-foundation" },
     { name = "cadbuildr-stdlib" },
 ]
 wheels = [
-    { url = "https://hub.cadbuildr.com/pypi/cadbuildr/cadbuildr-electronics/files/bbccf0a10eb92e07530f7c76e52ce55ed94561bc150fb7317905f6decbb5d276/cadbuildr_electronics-0.7.1-py3-none-any.whl", hash = "sha256:bbccf0a10eb92e07530f7c76e52ce55ed94561bc150fb7317905f6decbb5d276" },
+    { url = "https://hub.cadbuildr.com/pypi/cadbuildr/cadbuildr-electronics/files/0d8fe87168361bf72e17b95c132ea6d4c96adb6ed0f457b6d88a6dc84b17f8d6/cadbuildr_electronics-0.7.2-py3-none-any.whl", hash = "sha256:0d8fe87168361bf72e17b95c132ea6d4c96adb6ed0f457b6d88a6dc84b17f8d6" },
 ]
 
 [[package]]
@@ -67,25 +67,25 @@ wheels = [
 
 [[package]]
 name = "cadbuildr-stdlib"
-version = "0.6.4"
+version = "0.6.5"
 source = { registry = "https://hub.cadbuildr.com/pypi/cadbuildr/simple" }
 dependencies = [
     { name = "cadbuildr-foundation" },
 ]
 wheels = [
-    { url = "https://hub.cadbuildr.com/pypi/cadbuildr/stdlib/files/e8d1f136a9c0dd3ab99b9b20f4a25116a8677a80313ca819abf9d2c9e71bc8a8/cadbuildr_stdlib-0.6.4-py3-none-any.whl", hash = "sha256:e8d1f136a9c0dd3ab99b9b20f4a25116a8677a80313ca819abf9d2c9e71bc8a8" },
+    { url = "https://hub.cadbuildr.com/pypi/cadbuildr/stdlib/files/43937672bb88ef17163b260fbacac2fdd2f516910d8fae10ad2e52b977861f38/cadbuildr_stdlib-0.6.5-py3-none-any.whl", hash = "sha256:43937672bb88ef17163b260fbacac2fdd2f516910d8fae10ad2e52b977861f38" },
 ]
 
 [[package]]
 name = "cadbuildr-vendor-robotis"
-version = "0.2.0"
+version = "0.3.0"
 source = { registry = "https://hub.cadbuildr.com/pypi/cadbuildr/simple" }
 dependencies = [
     { name = "cadbuildr-foundation" },
     { name = "cadbuildr-stdlib" },
 ]
 wheels = [
-    { url = "https://hub.cadbuildr.com/pypi/cadbuildr/vendor-robotis/files/11a686ca987ce2021330ccc94e6c0ce153dfcdf8ac4e033055d6bd7bc688b600/cadbuildr_vendor_robotis-0.2.0-py3-none-any.whl", hash = "sha256:11a686ca987ce2021330ccc94e6c0ce153dfcdf8ac4e033055d6bd7bc688b600" },
+    { url = "https://hub.cadbuildr.com/pypi/cadbuildr/vendor-robotis/files/5f0a684b0c80a035cf1f014e0d8c26f2b2d32f22cbcad673a1b39a357036694b/cadbuildr_vendor_robotis-0.3.0-py3-none-any.whl", hash = "sha256:5f0a684b0c80a035cf1f014e0d8c26f2b2d32f22cbcad673a1b39a357036694b" },
 ]
 
 [[package]]
@@ -317,6 +317,7 @@ name = "koch-v1-1"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "cadbuildr-electronics" },
     { name = "cadbuildr-foundation" },
     { name = "cadbuildr-stdlib" },
     { name = "cadbuildr-vendor-robotis" },
@@ -339,9 +340,10 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "cadbuildr-electronics", specifier = ">=0.7.2,<0.8" },
     { name = "cadbuildr-foundation", specifier = ">=0.4.2,<0.5.0" },
-    { name = "cadbuildr-stdlib", specifier = ">=0.6.1,<0.7" },
-    { name = "cadbuildr-vendor-robotis", specifier = ">=0.2.0,<0.3" },
+    { name = "cadbuildr-stdlib", specifier = ">=0.6.5,<0.7" },
+    { name = "cadbuildr-vendor-robotis", specifier = ">=0.3.0,<0.4" },
     { name = "cadbuildr-vendor-waveshare", specifier = ">=0.2.0,<0.3" },
     { name = "numpy", specifier = ">=2.0" },
 ]
