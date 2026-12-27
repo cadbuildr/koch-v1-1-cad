@@ -11,7 +11,7 @@ license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
 dependencies = [
     "cadbuildr-foundation>=0.4.2,<0.5.0",
-    "cadbuildr-electronics>=0.7.2,<0.8",
+    "cadbuildr-electronics>=0.7.8,<0.8",
     "cadbuildr-stdlib>=0.6.5,<0.7",
     "cadbuildr-vendor-robotis>=0.3.0,<0.4",
     "cadbuildr-vendor-waveshare>=0.2.0,<0.3",
@@ -36,7 +36,7 @@ dir = "site"
 # What the Hub page installs to run the 3D views.
 [tool.cadbuildr.dependencies]
 cadbuildr-foundation = ">=0.4.2,<0.5.0"
-cadbuildr-electronics = ">=0.7.2,<0.8"
+cadbuildr-electronics = ">=0.7.8,<0.8"
 cadbuildr-stdlib = ">=0.6.5,<0.7"
 cadbuildr-vendor-robotis = ">=0.3.0,<0.4"
 cadbuildr-vendor-waveshare = ">=0.2.0,<0.3"

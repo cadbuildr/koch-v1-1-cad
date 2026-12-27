@@ -41,5 +41,6 @@ find_number,part_number,description,quantity,unit,make,material,notes
 40,JUMPER-MM-3C-200MM,"Jumper wires, 3-wire ribbon, 200 mm, pins at both ends",2,ea,buy,,"board to the first servo cable, one per arm; torn from a jumper wire set"
 41,JUMPER-MM-2C-200MM,"Jumper wires, 2-wire ribbon, 200 mm, pins at both ends",2,ea,buy,,"follower, power into and out of the voltage reducer; torn from a jumper wire set"
 42,JUMPER-MM-1C-200MM,"Jumper wire, 200 mm, pins at both ends",1,ea,buy,,"follower, data from the board to the 5 V servos; torn from a jumper wire set"
-43,,USB-C cable,2,ea,buy,,one per arm; the plug and the end of the cable are in the 3D model
-44,,Table clamp,2,ea,buy,,one per arm; not in the 3D model
+43,FERRULE,"Insulated wire ferrule, 24 AWG",4,ea,buy,,"follower, on the four jumper wires in the screw terminals of the voltage reducer; cut the pin off first"
+44,,USB-C cable,2,ea,buy,,one per arm; the plug and the end of the cable are in the 3D model
+45,,Table clamp,2,ea,buy,,one per arm; not in the 3D model

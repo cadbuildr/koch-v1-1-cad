@@ -43,7 +43,7 @@ def test_every_plug_fits_its_socket(arm):
                 continue
             port = spec_of(next(i for i in parts[tip.on].interfaces if i.anchor.name.value == tip.port))
             if tip.plug is None:
-                assert port.kind == "screw-terminal"
+                assert port.kind == "screw-terminal" and tip.finish == "ferrule"
             elif tip.plug.startswith("dupont-m-"):
                 n = plug(tip.plug).pins
                 first = round(1 + tip.shift / 2.54 - (n - 1) / 2)
@@ -88,7 +88,8 @@ def test_no_cable_goes_through_a_part(arm):
     for i, d in enumerate(castiron.compile_meshes(made(arm, Pose()))):
         mesh = np.reshape(d["vertices"], (-1, 3)), np.reshape(d["triangles"], (-1, 3))
         name = d["name"]
-        cable = next((c.name for c in ARMS[arm].CABLES if f"CABLE, {c.name}" in name or f"CONNECTOR, {c.name} " in name), None)
+        ends = ("CABLE, {}", "CONNECTOR, {} ", "FERRULE, {} ")
+        cable = next((c.name for c in ARMS[arm].CABLES if any(e.format(c.name) in name for e in ends)), None)
         (parts if cable is None else cables)[f"{name} {i}", cable] = mesh
     assert {cable for _, cable in cables} == {c.name for c in ARMS[arm].CABLES}
     found = {}
@@ -114,6 +115,11 @@ def test_how_far_the_base_turns_with_its_cables(arm):
         for pan in (low - 5, high + 5):
             with pytest.warns(UserWarning, match="too short"):
                 ARMS[arm](Pose(pan=pan))
+
+
+@pytest.mark.parametrize("arm", ARMS)
+def test_no_wire_ends_bare(arm):
+    assert not [f for f in made(arm, Pose()).harness.findings() if f.code == "CBL-006"]
 
 
 def test_arms_without_cables():

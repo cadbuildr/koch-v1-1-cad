@@ -81,13 +81,14 @@ is the one in the original's diagram; the routes are chosen here (`koch/cables.p
 | ROBOTIS Robot Cable-X3P, 180 mm, from servo to servo | 6 | 6 |
 | Jumper wires, 200 mm, from the servo board to the first robot cable | 3 wires | 3 wires |
 | Jumper wires, 200 mm, to and from the voltage reducer | 2 + 2 wires, 1 for data | – |
+| Wire ferrules, where those wires go into the screw terminals of the reducer | 4 | – |
 | Power supply, plug and end of its lead | 12 V | 5 V |
 | USB-C, plug and end of the cable | 1 | 1 |
 
 On the follower the two large servos run on 12 V. The reducer on the base makes 5 V for the
 four small ones.
 
-- The follower's base turns from -100 to 140 degrees before the wires of the reducer are too
+- The follower's base turns from -95 to 135 degrees before the wires of the reducer are too
   short, with the other joints at zero. On the leader every cable reaches over the whole range
   of each joint. A pose that a cable does not reach gives a warning.
 - In poses far from zero a loop can lie against a part or on the table.

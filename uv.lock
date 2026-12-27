@@ -23,14 +23,14 @@ wheels = [
 
 [[package]]
 name = "cadbuildr-electronics"
-version = "0.7.2"
+version = "0.7.8"
 source = { registry = "https://hub.cadbuildr.com/pypi/cadbuildr/simple" }
 dependencies = [
     { name = "cadbuildr-foundation" },
     { name = "cadbuildr-stdlib" },
 ]
 wheels = [
-    { url = "https://hub.cadbuildr.com/pypi/cadbuildr/cadbuildr-electronics/files/0d8fe87168361bf72e17b95c132ea6d4c96adb6ed0f457b6d88a6dc84b17f8d6/cadbuildr_electronics-0.7.2-py3-none-any.whl", hash = "sha256:0d8fe87168361bf72e17b95c132ea6d4c96adb6ed0f457b6d88a6dc84b17f8d6" },
+    { url = "https://hub.cadbuildr.com/pypi/cadbuildr/cadbuildr-electronics/files/578ff75b3591725b6249af1176b6bd2e2d54659a8c1f48f7f89af61d5a3139d9/cadbuildr_electronics-0.7.8-py3-none-any.whl", hash = "sha256:578ff75b3591725b6249af1176b6bd2e2d54659a8c1f48f7f89af61d5a3139d9" },
 ]
 
 [[package]]
@@ -340,7 +340,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cadbuildr-electronics", specifier = ">=0.7.2,<0.8" },
+    { name = "cadbuildr-electronics", specifier = ">=0.7.8,<0.8" },
     { name = "cadbuildr-foundation", specifier = ">=0.4.2,<0.5.0" },
     { name = "cadbuildr-stdlib", specifier = ">=0.6.5,<0.7" },
     { name = "cadbuildr-vendor-robotis", specifier = ">=0.3.0,<0.4" },

@@ -25,7 +25,7 @@ X3P = 180.0  # the cable in the box of every servo
 class Tip:
     """An end of a cable on the component ``on``. ``port``: a port's name, or a point with two
     directions, outwards and across, in the component's frame. ``shift``: along the port's
-    width, for one pin of a socket. ``along``: points of the route, from the plug on, in the
+    width, for one pin of a socket. ``finish``: how wires without a plug end. ``along``: points of the route, from the plug on, in the
     frame of the component ``by`` (``on`` if left out), which must move with ``on``."""
 
     on: str
@@ -34,6 +34,7 @@ class Tip:
     along: tuple = ()
     shift: float = 0.0
     by: str | None = None
+    finish: str | None = None
 
 
 @dataclass(frozen=True)
@@ -138,7 +139,7 @@ def routes(arm, cables):
         deep = [plug(t.plug).depth if t.plug else 0.0 for t in (c.a, c.b)]
         legs, bend = [], section(c.kind).min_bend_radius()
         for (at, z, _, along), d, tip in zip(ends, deep, (c.a, c.b)):
-            legs.append(rounded([_add(at, z, d), *along], max(9.0, 1.03 * bend)) if along else [_add(at, z, d)])
+            legs.append(rounded([_add(at, z, d), *along], max(5.0 if tip.finish == "ferrule" else 9.0, 1.03 * bend)) if along else [_add(at, z, d)])
         go = [_unit(_add(leg[-1], leg[-2], -1)) if len(leg) > 1 else end[1] for leg, end in zip(legs, ends)]
         if c.length is None:
             points, reaches = legs[0] + legs[1][::-1], True
@@ -152,14 +153,14 @@ def routes(arm, cables):
 
 def harness(arm, cables, name):
     """All cables of an arm as one :class:`Harness`, built into the arm."""
-    made = Harness(name)
+    made = Harness(name, strict=True)
     arm.short_cables = []
     for c in cables:
         points, reaches, ends = arm.cable_routes[c.name]
         if not reaches:
             arm.short_cables.append(c.name)
         kind = section(c.kind)
-        a, b = (End((at, z, x), connector=t.plug, label=t.on, lead=0.0) for (at, z, x, _), t in zip(ends, (c.a, c.b)))
+        a, b = (End((at, z, x), connector=t.plug, label=t.on, lead=0.0, finish=t.finish) for (at, z, x, _), t in zip(ends, (c.a, c.b)))
         via = []
         for p in points:
             if min(math.dist(p, q) for q in (points[0], points[-1], *via[-1:])) > 0.4:
@@ -191,7 +192,9 @@ def _back(v):
     return tuple(-c for c in v)
 
 
-# -- follower: 12 V straight to the two large servos, 5 V through the reducer to the small ones
+# -- follower: 12 V straight to the two large servos, 5 V through the reducer to the small ones.
+# The jumper wires lose their pin at the reducer: a ferrule goes into its screw terminal.
+# A tail is "attached": the lead goes on, to the power supply or the computer.
 _FLOOR = 1.4  # a cable that lies on the table
 _JOIN_12 = ((-88.0, 75.0, 2.0), (-1.0, 0.0, 0.0), FORWARD)  # robot cable and jumper wires meet here
 _JOIN_5 = ((40.0, -46.0, 56.0), UP, SIDE)
@@ -203,17 +206,17 @@ FOLLOWER_CABLES = (
     Cable("BUS-LIFT", ROBOT_CABLE_X3P, X3P, Tip("pan_servo", "bus_b", SERVO_PLUG, ((12.4, -2.0, _FLOOR), (24.0, -2.0, _FLOOR)), by="base"),
           Tip("lift_servo", "bus_a", SERVO_PLUG, ((18.5, -14.0, 6.4), (27.0, -14.0, 8.0)), by="shoulder")),
     Cable("REDUCER-IN", "jumper-2c", 200.0, Tip("servo_board", "port_J-SERVO1", JUMPER.format(2), (), 1.27),
-          Tip("voltage_reducer", "port_J-IN", None, ((21.2, -33.3, 10.3), (21.2, -36.0, 22.0)), by="base")),
-    Cable("REDUCER-OUT", "jumper-2c", 200.0, Tip("voltage_reducer", "port_J-OUT", None, ((97.0, -32.7, 10.3), (97.0, -40.0, 28.0)), by="base"),
+          Tip("voltage_reducer", "port_J-IN", None, ((14.4, -33.35, 10.2), (14.4, -36.0, 22.0)), by="base", finish="ferrule")),
+    Cable("REDUCER-OUT", "jumper-2c", 200.0, Tip("voltage_reducer", "port_J-OUT", None, ((100.1, -32.75, 10.2), (97.0, -40.0, 27.0)), by="base", finish="ferrule"),
           Tip("shoulder", (_JOIN_5[0], _back(UP), SIDE), JUMPER.format(2), (), 1.27)),
     Cable("5V-DATA", "jumper-1c", 200.0, Tip("servo_board", "port_J-SERVO1", JUMPER.format(1), ((-57.3, -23.9, 43.0), (-48.0, -40.0, 46.0)), -2.54, "base"),
           Tip("shoulder", (_JOIN_5[0], _back(UP), SIDE), JUMPER.format(1), (), -2.54)),
     Cable("BUS-ELBOW", ROBOT_CABLE_X3P, X3P, Tip("shoulder", _JOIN_5, SERVO_PLUG), Tip("elbow_servo", "bus_a", SERVO_PLUG)),
     *_hand("bus_a"),
     Cable("POWER-12V", "dc-power-cable", None, Tip("servo_board", "port_J-DC", "barrel-5.5x2.1"),
-          Tip("base", ((-56.0, -135.0, 2.2), FORWARD, SIDE), None, ((-55.8, -105.0, 2.2), (-55.8, -90.0, 16.6)))),
+          Tip("base", ((-56.0, -135.0, 2.2), FORWARD, SIDE), None, ((-55.8, -105.0, 2.2), (-55.8, -90.0, 16.6)), finish="attached")),
     Cable("USB", "usb-c-cable", None, Tip("servo_board", "port_J-USB", "usb-c"),
-          Tip("base", ((-33.0, -135.0, 2.0), FORWARD, SIDE), None, ((-33.2, -100.0, 2.0), (-33.2, -86.0, 12.7)))),
+          Tip("base", ((-33.0, -135.0, 2.0), FORWARD, SIDE), None, ((-33.2, -100.0, 2.0), (-33.2, -86.0, 12.7)), finish="attached")),
 )  # fmt: skip
 
 # -- leader: 5 V, one chain
@@ -230,13 +233,13 @@ LEADER_CABLES = (
           Tip("elbow_servo", "bus_a", SERVO_PLUG)),
     *_hand("bus_b"),
     Cable("POWER-5V", "dc-power-cable", None, Tip("servo_board", "port_J-DC", "barrel-5.5x2.1"),
-          Tip("platform", ((-35.0, -112.0, 2.2), FORWARD, SIDE), None, ((-35.3, -84.0, 2.2), (-35.3, -60.0, 69.6)))),
+          Tip("platform", ((-35.0, -112.0, 2.2), FORWARD, SIDE), None, ((-35.3, -84.0, 2.2), (-35.3, -60.0, 69.6)), finish="attached")),
     Cable("USB", "usb-c-cable", None, Tip("servo_board", "port_J-USB", "usb-c"),
-          Tip("platform", ((-12.0, -112.0, 2.0), FORWARD, SIDE), None, ((-12.7, -80.0, 2.0), (-12.7, -56.0, 65.7)))),
+          Tip("platform", ((-12.0, -112.0, 2.0), FORWARD, SIDE), None, ((-12.7, -80.0, 2.0), (-12.7, -56.0, 65.7)), finish="attached")),
 )  # fmt: skip
 
 #: Range of the pan joint in which every cable reaches, the other joints at zero. The reducer
 #: stands on the follower's base, so its wires bridge the joint.
-PAN_WITH_CABLES = {"follower": (-100.0, 140.0), "leader": (-180.0, 180.0)}
+PAN_WITH_CABLES = {"follower": (-95.0, 135.0), "leader": (-180.0, 180.0)}
 
 __all__ = ["PAN_WITH_CABLES", "FOLLOWER_CABLES", "LEADER_CABLES", "Cable", "Tip", "hang", "harness", "routes"]
