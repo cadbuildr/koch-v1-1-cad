@@ -109,6 +109,8 @@ class _Arm(Assembly):
         of its idler wheel onto its back."""
         servo = self._fasten(name, DynamixelXServo(number, horn=False), by, holder.interface(seat))
         self._screws(holder, seat, screw or holder.SCREWS[seat])
+        if f"{seat}_front" in getattr(holder, "SCREWS", {}):
+            self._screws(holder, f"{seat}_front", holder.SCREWS[f"{seat}_front"])
         if servo.size_class == "XL430":  # the screws of its own case that stay in
             taken = {"case_rear": ("case_rear",), "case_left": ("1", "2")}[by]
             free = [h for face in ("case_front", "case_rear") for h in servo.group(face)]

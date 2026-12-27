@@ -108,7 +108,8 @@ class FollowerShoulderRotation(Printed):
     BORE = 10.0
     SCREW, SCREW_Z = 2.9, 6.3
     SUNK = 1.2  # plastic left under the horn screws: the servo above leaves no room for heads
-    SCREWS = {"horn": "PHS M2x4", "servo": (PanHeadScrew, "M2.5", 10)}
+    # in front, where the upper arm swings past, the small flat heads of the servo's own screws
+    SCREWS = {"horn": "PHS M2x4", "servo": (PanHeadScrew, "M2.5", 10), "servo_front": "FHS M2.5x10"}
 
     def __init__(self, servo=XL430):
         super().__init__()
@@ -137,8 +138,9 @@ class FollowerShoulderRotation(Printed):
         for k, outside in ((-1, w), (1, self.STEP)):
             at = (mid + k * servo.body_screws[0] / 2, self.SCREW_Z)
             self.add(SIDE.disc(self, at, self.SCREW / 2, -w - 1, w + 1, cut=True))
+            sunk = 0.3 if k == 1 else 0.0  # a head of 3.5 mm in the countersink
             for s in (-1, 1):
-                self.takes_screw("servo", SIDE, at, s * half, s * outside, "M2.5")
+                self.takes_screw("servo_front" if k == 1 else "servo", SIDE, at, s * half, s * (outside - sunk), "M2.5")
             if k == 1:
                 for s in (-1, 1):
                     r = self.SCREW / 2

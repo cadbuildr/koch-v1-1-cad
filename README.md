@@ -118,7 +118,8 @@ screws and nuts of the leader's platform, so these sizes are chosen here:
 | Screw | Where |
 |---|---|
 | Countersunk M2.5x12 | Follower base to its servo |
-| Pan head M2.5x10 | Follower shoulder rotation to its servo |
+| Pan head M2.5x10 | Follower shoulder rotation to its servo, the two behind |
+| ROBOTIS M2.5x10, from the servo's own case | Follower shoulder rotation to its servo, the two in front: the upper arm swings past with 0.5 mm to spare |
 | ROBOTIS M2x4, heads sunk 0.7 mm into the floor | Follower shoulder rotation to the horn below it |
 
 The two M2.5 kinds replace the short screws of the XL430's own case. The spacers of the
